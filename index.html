@@ -1,0 +1,3104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gut Reboot Daily Tracker</title>
+<meta name="description" content="Gut Reboot Daily Tracker for Srinivasan — timestamped meal photos, weighed food items, pre-meal breathing, post-meal walk, supplements with ✓/time, instant WhatsApp updates per action, auto-save + JSON backup.">
+<meta name="theme-color" content="#2f6a4a">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gut Reboot">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root {
+  --bg: #f6f3ec;
+  --panel: #ffffff;
+  --panel-soft: #fbf8f1;
+  --ink: #1d2a24;
+  --ink-soft: #4a5a51;
+  --muted: #87968d;
+  --line: #e6e0d1;
+  --brand: #2f6a4a;
+  --brand-ink: #1e4b32;
+  --brand-soft: #e2eee6;
+  --accent: #c47a3a;
+  --warn: #b7421f;
+  --warn-soft: #fbe8e3;
+  --ok: #2f8a5a;
+  --wa: #25d366;
+  --shadow: 0 1px 2px rgba(29,42,36,.04), 0 4px 16px rgba(29,42,36,.06);
+  --radius: 14px;
+  --radius-sm: 10px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141814; --panel: #1d231e; --panel-soft: #232a24; --ink: #ecefe9; --ink-soft: #bac4bd;
+    --muted: #8c988f; --line: #2d352f; --brand: #7fc49a; --brand-ink: #c0e3cf; --brand-soft: #243b2f;
+    --accent: #e2a06a; --warn: #ea8a6a; --warn-soft: #3a1810; --ok: #7fc49a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141814; --panel: #1d231e; --panel-soft: #232a24; --ink: #ecefe9; --ink-soft: #bac4bd;
+  --muted: #8c988f; --line: #2d352f; --brand: #7fc49a; --brand-ink: #c0e3cf; --brand-soft: #243b2f;
+  --accent: #e2a06a; --warn: #ea8a6a; --warn-soft: #3a1810; --ok: #7fc49a;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.3);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif; font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; padding-bottom: 130px; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
+
+header.topbar { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-top)) 16px; margin: calc(-1 * env(safe-area-inset-top)) -16px 12px; display: flex; align-items: center; gap: 10px; }
+header.topbar .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--brand-ink); font-size: 15px; }
+header.topbar .leaf { width: 22px; height: 22px; border-radius: 50%; background: var(--brand-soft); display: inline-flex; align-items: center; justify-content: center; color: var(--brand); font-size: 14px; }
+header.topbar .spacer { flex: 1; }
+header.topbar .daynav { display: flex; align-items: center; gap: 6px; }
+header.topbar button.nav { background: var(--panel); border: 1px solid var(--line); color: var(--ink); width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+header.topbar input[type="date"] { background: var(--panel); border: 1px solid var(--line); color: var(--ink); border-radius: var(--radius-sm); padding: 5px 8px; font: inherit; }
+
+.phase { color: var(--muted); font-size: 12px; margin: 0 0 10px; display: flex; align-items: center; gap: 6px; }
+.phase .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.savebar { color: var(--muted); font-size: 11px; margin: -4px 0 12px; display: flex; align-items: center; gap: 6px; }
+.savebar .pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+
+section.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 14px 10px; margin-bottom: 12px; box-shadow: var(--shadow); }
+section.card > h2 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; color: var(--brand-ink); }
+section.card > h2 .num { background: var(--brand-soft); color: var(--brand-ink); width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+section.card .hint { color: var(--muted); font-size: 12.5px; margin: -4px 0 10px; }
+
+/* Status marks */
+.mark { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; padding: 2px 6px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+.mark.yes { background: var(--brand-soft); color: var(--brand-ink); }
+.mark.no  { background: var(--warn-soft); color: var(--warn); }
+.mark .ic { font-weight: 900; font-size: 12px; }
+
+/* Share button */
+.share-btn { background: var(--wa); color: #fff; border: none; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; flex-shrink: 0; }
+.share-btn:disabled { opacity: 0.35; background: var(--muted); cursor: not-allowed; }
+
+/* Checklist with time + share */
+.checklist { display: grid; gap: 7px; }
+.chk-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; background: var(--panel-soft); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.chk-row > input[type=checkbox] { appearance: none; width: 22px; height: 22px; border: 2px solid var(--line); border-radius: 6px; margin: 0; flex-shrink: 0; position: relative; cursor: pointer; }
+.chk-row > input[type=checkbox]:checked { background: var(--brand); border-color: var(--brand); }
+.chk-row > input[type=checkbox]:checked::after { content: "✓"; position: absolute; color: #fff; font-size: 15px; font-weight: 800; left: 3px; top: -3px; }
+.chk-row .lbl { flex: 1; font-size: 13.5px; min-width: 0; }
+.chk-row .lbl small { color: var(--muted); display: block; font-size: 11.5px; margin-top: 1px; }
+.chk-row .lbl .lt { color: var(--brand); font-size: 11px; font-weight: 600; margin-left: 4px; }
+.chk-row .wt-inputs { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+.chk-row .wt-inputs input { background: var(--panel); border: 1px solid var(--line); color: var(--ink); padding: 7px 9px; border-radius: 7px; font: inherit; font-size: 13px; min-width: 0; }
+.chk-row .wt-inputs select { background: var(--panel); border: 1px solid var(--line); color: var(--ink); padding: 7px 6px; border-radius: 7px; font: inherit; font-size: 12.5px; width: 80px; flex-shrink: 0; }
+.chk-row .wt-inputs.name-row input.name { flex: 1; width: 100%; font-weight: 500; background: var(--brand-soft); border: 1px solid var(--brand); color: var(--brand-ink); }
+.chk-row .wt-inputs.name-row input.name:focus { background: var(--panel); color: var(--ink); }
+.chk-row .wt-inputs.name-row input.name::placeholder { color: var(--brand); opacity: 0.75; font-weight: 400; }
+.chk-row .wt-inputs.qty-row input.wg { flex: 1; text-align: right; }
+
+/* Meal card */
+.meal { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; background: var(--panel-soft); }
+.meal .mhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.meal .mtitle { font-weight: 700; font-size: 14.5px; color: var(--brand-ink); }
+.meal .mtime { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+.step-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.step-row + .step-row { border-top: 1px solid var(--line); }
+.step-row .ic { width: 32px; height: 32px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+.step-row .lbl { flex: 1; font-size: 13px; min-width: 0; }
+.step-row .lbl .top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.step-row .lbl small { color: var(--muted); display: block; font-size: 11px; margin-top: 2px; }
+.step-row .act { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.step-row .act button.go { background: var(--brand); color: #fff; border: none; border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 12.5px; cursor: pointer; }
+
+/* Photo + items block */
+.photo-block { padding: 10px 0; border-top: 1px solid var(--line); }
+.photo-block > .top { display: flex; gap: 10px; align-items: flex-start; }
+.thumb { width: 76px; height: 76px; border-radius: var(--radius-sm); background: var(--panel); border: 1px dashed var(--line); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; overflow: hidden; cursor: pointer; flex-shrink: 0; position: relative; text-align: center; line-height: 1.1; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb .retake { position: absolute; bottom: 3px; right: 3px; background: rgba(0,0,0,.6); color:#fff; font-size: 10px; padding: 2px 5px; border-radius: 4px; }
+.thumb .mark-overlay { position: absolute; top: 3px; left: 3px; }
+
+.items-head { font-size: 12px; color: var(--ink-soft); font-weight: 600; margin: 8px 0 4px; display: flex; justify-content: space-between; align-items: center; }
+.item-row { background: var(--panel); padding: 8px; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 6px; }
+.item-row .item-name-row { display: flex; gap: 6px; margin-bottom: 6px; }
+.item-row .item-name-row input.name { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 7px; background: var(--brand-soft); border: 1px solid var(--brand); color: var(--brand-ink); font-weight: 500; font-size: 13.5px; font-family: inherit; }
+.item-row .item-name-row input.name:focus { background: var(--panel); color: var(--ink); outline: 2px solid var(--brand); outline-offset: 1px; }
+.item-row .item-name-row input.name::placeholder { color: var(--brand); opacity: 0.72; font-weight: 400; }
+.item-row .item-name-row button.rm { background: var(--panel-soft); border: 1px solid var(--line); color: var(--warn); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 15px; flex-shrink: 0; }
+.item-row .item-qty-row { display: flex; gap: 6px; align-items: center; }
+.item-row .item-qty-row input.wg { flex: 1; padding: 7px 10px; background: var(--panel-soft); border: 1px solid var(--line); color: var(--ink); border-radius: 7px; font: inherit; font-size: 13px; text-align: right; min-width: 0; }
+.item-row .item-qty-row select.wu { width: 90px; padding: 7px; background: var(--panel-soft); border: 1px solid var(--line); color: var(--ink); border-radius: 7px; font: inherit; font-size: 12.5px; flex-shrink: 0; }
+.item-row .item-qty-row .suffix-g { color: var(--muted); font-size: 11px; }
+.additem { background: var(--panel); border: 1px dashed var(--line); color: var(--brand); padding: 7px 12px; border-radius: 999px; font-size: 12.5px; cursor: pointer; width: 100%; margin-top: 2px; }
+
+.notes-row { margin-top: 8px; }
+.notes-row textarea { width: 100%; background: var(--panel); border: 1px solid var(--line); color: var(--ink); padding: 7px 9px; border-radius: 8px; font: inherit; font-size: 12.5px; resize: vertical; min-height: 36px; }
+
+.suggest { font-size: 11px; color: var(--muted); margin-top: 4px; font-style: italic; }
+
+input[type="text"], input[type="number"], input[type="time"], textarea, select { background: var(--panel); border: 1px solid var(--line); color: var(--ink); padding: 8px 10px; border-radius: var(--radius-sm); font: inherit; width: 100%; }
+textarea { resize: vertical; min-height: 44px; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.row.one { grid-template-columns: 1fr; }
+
+label.field { display: block; font-size: 12.5px; color: var(--ink-soft); margin-bottom: 8px; }
+label.field > span { display: block; margin-bottom: 3px; }
+
+/* Supplements grid with time */
+.supgrid { margin-top: 4px; }
+.sup-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0; font-size: 12.5px; border-bottom: 1px solid var(--line); }
+.sup-row:last-child { border-bottom: none; }
+.sup-row.head { background: var(--panel-soft); font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.sup-row .cell { padding: 8px 6px; display: flex; align-items: center; min-width: 0; }
+.sup-row .name small { display: block; color: var(--muted); font-size: 10.5px; margin-top: 1px; font-weight: 400; }
+.sup-row .box { flex-direction: column; justify-content: center; align-items: center; gap: 2px; cursor: pointer; }
+.sup-row .box input { appearance: none; width: 20px; height: 20px; border: 2px solid var(--line); border-radius: 5px; cursor: pointer; position: relative; }
+.sup-row .box input:checked { background: var(--brand); border-color: var(--brand); }
+.sup-row .box input:checked::after { content: "✓"; position: absolute; color: #fff; font-size: 12px; font-weight: 800; left: 3px; top: -2px; }
+.sup-row .box .time { font-size: 10px; color: var(--brand); font-weight: 600; margin-top: 1px; }
+.sup-row .box.na { color: var(--muted); cursor: default; }
+
+/* Water */
+.water-display { background: linear-gradient(135deg, rgba(74,147,199,0.08), rgba(74,147,199,0.02)); border: 1px solid rgba(74,147,199,0.25); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 10px; text-align: center; }
+.water-amount { font-size: 16px; color: #3883b7; font-weight: 500; margin-bottom: 10px; }
+.water-amount .num { font-size: 38px; font-weight: 700; display: block; line-height: 1; margin-bottom: 2px; color: #4a93c7; }
+.water-amount .lt { font-size: 12px; color: var(--muted); margin-left: 4px; font-weight: 400; }
+.water-amount small { font-size: 12px; color: var(--muted); font-weight: 400; }
+.water-bar { height: 10px; background: var(--panel); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+.water-fill { height: 100%; background: linear-gradient(to right, #4a93c7, #67afdd); transition: width 0.35s ease; border-radius: 999px; }
+.water-fill.full { background: linear-gradient(to right, #2f8a5a, #4ea878); }
+.water-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+.water-quick.w5 { grid-template-columns: repeat(5, 1fr); }
+.water-quick button { background: var(--panel); border: 1px solid rgba(74,147,199,0.4); color: #3883b7; padding: 11px 4px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.water-quick button:active { background: #4a93c7; color: #fff; transform: scale(0.97); }
+.water-custom { display: flex; gap: 6px; margin-bottom: 6px; }
+.water-custom input { flex: 1; background: var(--panel); border: 1px solid var(--line); color: var(--ink); padding: 10px 12px; border-radius: 7px; font: inherit; }
+.water-custom button { background: #4a93c7; color: #fff; border: none; padding: 10px 16px; border-radius: 7px; font-weight: 700; cursor: pointer; font-size: 13px; }
+.water-actions { display: flex; gap: 8px; justify-content: center; margin-top: 4px; }
+.water-actions button { background: none; border: 1px solid var(--line); color: var(--muted); padding: 5px 12px; border-radius: 999px; font-size: 11px; cursor: pointer; }
+.water-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
+.water-info { font-size: 11.5px; color: var(--muted); margin-top: 6px; text-align: center; }
+
+/* PPI */
+.ppi-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; align-items: center; }
+.ppi-pill { background: var(--brand-soft); color: var(--brand-ink); padding: 6px 10px; border-radius: 999px; font-size: 12.5px; display: inline-flex; gap: 5px; align-items: center; }
+.ppi-pill button.x { background: none; border: none; color: var(--brand-ink); cursor: pointer; font-size: 14px; padding: 0 0 0 2px; }
+.ppi-add { background: var(--panel); border: 1px dashed var(--line); color: var(--muted); padding: 6px 10px; border-radius: 999px; font-size: 12.5px; cursor: pointer; }
+
+/* Scale 0-10 */
+.scale { display: flex; gap: 3px; margin-top: 4px; }
+.scale button { flex: 1; background: var(--panel); border: 1px solid var(--line); color: var(--ink); padding: 7px 0; font-size: 12px; border-radius: 6px; cursor: pointer; }
+.scale button.sel { background: var(--brand); color: #fff; border-color: var(--brand); font-weight: 700; }
+.scale.warn button.sel { background: var(--warn); border-color: var(--warn); }
+.scale.ok button.sel { background: var(--ok); border-color: var(--ok); }
+
+/* Footer bar */
+.footerbar { position: fixed; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, var(--bg) 55%, rgba(0,0,0,0)); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); z-index: 15; }
+.footerbar .inner { max-width: 640px; margin: 0 auto; display: flex; gap: 8px; }
+.footerbar button.report { flex: 1; background: var(--brand); color: #fff; border: none; padding: 14px; border-radius: var(--radius); font-size: 14.5px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.footerbar button.quick { background: var(--wa); color: #fff; border: none; padding: 14px 18px; border-radius: var(--radius); font-size: 14.5px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow); }
+
+/* Modals */
+.modal-overlay { position: fixed; inset: 0; background: rgba(10,15,12,.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 30; padding: 20px; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--panel); border-radius: var(--radius); padding: 20px; max-width: 400px; width: 100%; text-align: center; max-height: 90vh; overflow-y: auto; }
+.modal h3 { margin: 0 0 4px; color: var(--brand-ink); font-size: 16px; }
+.modal p.sub { color: var(--muted); font-size: 12.5px; margin: 0 0 20px; }
+
+.breath-vis { width: 180px; height: 180px; margin: 0 auto 16px; position: relative; display: flex; align-items: center; justify-content: center; }
+.breath-circle { width: 100px; height: 100px; border-radius: 50%; background: var(--brand); transition: transform 4s ease-in-out, background 1s; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; }
+.breath-circle.inhale { transform: scale(1.7); }
+.breath-circle.hold { background: var(--accent); }
+.breath-circle.exhale { transform: scale(0.9); background: var(--brand-ink); }
+.breath-info { font-size: 13px; color: var(--ink-soft); margin-bottom: 16px; }
+.breath-info strong { color: var(--brand-ink); font-size: 15px; display: block; margin-bottom: 2px; }
+
+.walk-vis { width: 180px; height: 180px; margin: 0 auto 10px; position: relative; display: flex; align-items: center; justify-content: center; }
+.walk-ring { width: 180px; height: 180px; }
+.walk-ring circle.track { fill: none; stroke: var(--line); stroke-width: 10; }
+.walk-ring circle.prog { fill: none; stroke: var(--brand); stroke-width: 10; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 1s linear; }
+.walk-time { position: absolute; font-size: 32px; font-weight: 700; color: var(--brand-ink); }
+.walk-time small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; letter-spacing: .05em; text-transform: uppercase; margin-top: 2px; }
+
+.modal .row-btn { display: flex; gap: 8px; margin-top: 8px; }
+.modal button { flex: 1; padding: 11px; border-radius: var(--radius-sm); border: none; font-weight: 600; cursor: pointer; font-size: 13.5px; }
+.modal button.primary { background: var(--brand); color: #fff; }
+.modal button.secondary { background: var(--panel-soft); color: var(--ink); border: 1px solid var(--line); }
+.modal button.wa { background: var(--wa); color: #fff; }
+
+/* Report modal */
+.report-modal { max-width: 500px; text-align: left; }
+.report-modal textarea.rpt { width: 100%; min-height: 300px; font: 12.5px/1.55 ui-monospace, "SF Mono", Consolas, monospace; background: var(--panel-soft); border: 1px solid var(--line); padding: 12px; border-radius: var(--radius-sm); color: var(--ink); resize: vertical; }
+.report-modal .photos-strip { display: flex; gap: 6px; margin: 10px 0; overflow-x: auto; padding-bottom: 2px; }
+.report-modal .photos-strip img { height: 80px; width: 80px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+
+/* Quick select modal */
+.qselect-modal { max-width: 440px; text-align: left; display: flex; flex-direction: column; max-height: 90vh; }
+.qselect-head { display: flex; gap: 6px; margin: 6px 0 10px; flex-wrap: wrap; }
+.qselect-head button { background: var(--panel-soft); border: 1px solid var(--line); color: var(--ink); padding: 4px 10px; border-radius: 999px; font-size: 11px; cursor: pointer; }
+.qselect-list { overflow-y: auto; margin: 0; flex: 1; min-height: 100px; max-height: 50vh; }
+.qselect-group { margin-bottom: 10px; }
+.qselect-group h4 { font-size: 10px; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; letter-spacing: .06em; font-weight: 700; }
+.qselect-item { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 4px; cursor: pointer; background: var(--panel-soft); user-select: none; }
+.qselect-item input { appearance: none; width: 20px; height: 20px; border: 2px solid var(--line); border-radius: 5px; flex-shrink: 0; position: relative; cursor: pointer; margin: 0; }
+.qselect-item input:checked { background: var(--brand); border-color: var(--brand); }
+.qselect-item input:checked::after { content: "✓"; position: absolute; color: #fff; font-size: 12px; font-weight: 800; left: 3px; top: -2px; }
+.qselect-item .emoji { font-size: 15px; flex-shrink: 0; }
+.qselect-item .text { flex: 1; font-size: 12.5px; min-width: 0; }
+.qselect-item .text small { color: var(--muted); display: block; font-size: 10.5px; margin-top: 1px; }
+.qselect-item .time { font-size: 11px; color: var(--brand); font-weight: 600; flex-shrink: 0; }
+.qselect-count { font-size: 12px; color: var(--muted); margin: 0 0 6px; text-align: center; }
+.qselect-count b { color: var(--brand-ink); }
+
+/* Toast */
+.toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%) translateY(20px); background: var(--brand-ink); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; opacity: 0; transition: all .25s; z-index: 40; pointer-events: none; max-width: 90%; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+.toast button { background: var(--wa); color: #fff; border: none; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-left: 10px; cursor: pointer; }
+
+/* Weight weekly indicator */
+.weight-note { font-size: 11.5px; color: var(--accent); margin-top: 2px; }
+
+.red-flag { background: var(--warn-soft); border: 1px solid var(--warn); color: var(--warn); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 12.5px; margin: 0 0 12px; display: flex; gap: 8px; align-items: flex-start; }
+.red-flag strong { display: block; margin-bottom: 2px; }
+
+details.card > summary { list-style: none; cursor: pointer; margin: -14px -14px -10px; padding: 14px; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary h2 { margin: 0; }
+details.card > summary h2::after { content: "▾"; margin-left: auto; color: var(--muted); font-size: 12px; }
+details.card[open] > summary h2::after { content: "▴"; }
+details.card[open] > summary { margin: -14px -14px 10px; border-bottom: 1px solid var(--line); }
+
+footer.foot { text-align: center; color: var(--muted); font-size: 11px; margin: 20px 0 0; padding: 0 10px; }
+footer.foot button.link { background: none; border: none; color: var(--brand); cursor: pointer; font-size: 11px; text-decoration: underline; padding: 0 4px; }
+
+/* ====== Tabs ====== */
+nav.tabs { position: sticky; top: 56px; z-index: 18; background: var(--bg); border-bottom: 1px solid var(--line); margin: -4px -16px 14px; padding: 6px 12px 8px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+nav.tabs::-webkit-scrollbar { display: none; }
+nav.tabs button.tab { flex-shrink: 0; background: var(--panel); border: 1px solid var(--line); color: var(--ink-soft); padding: 7px 12px; border-radius: 999px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: background .15s, color .15s, border-color .15s; }
+nav.tabs button.tab:hover { border-color: var(--brand); }
+nav.tabs button.tab.active { background: var(--brand); color: #fff; border-color: var(--brand); box-shadow: 0 2px 6px rgba(47,106,74,.25); }
+nav.tabs button.tab .badge { background: rgba(255,255,255,.3); color: inherit; border-radius: 999px; padding: 0 5px; font-size: 10px; margin-left: 2px; }
+nav.tabs button.tab:not(.active) .badge { background: var(--brand-soft); color: var(--brand-ink); }
+nav.tabs button.tab.done { color: var(--ok); border-color: var(--ok); }
+nav.tabs button.tab.done:not(.active) { background: var(--brand-soft); }
+
+.tab-pane { display: none; }
+.tab-pane.active { display: block; animation: fadeIn .18s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Chip-based food library picker */
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 6px; }
+.chip { background: var(--panel-soft); border: 1px solid var(--line); color: var(--ink-soft); padding: 5px 10px; border-radius: 999px; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.chip:hover { border-color: var(--brand); color: var(--brand-ink); }
+.chip.add { background: var(--brand-soft); color: var(--brand-ink); border-color: var(--brand); }
+
+/* History tab */
+.hist-stat { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+.hist-stat .st { background: var(--panel-soft); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; }
+.hist-stat .st .lb { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+.hist-stat .st .vl { font-size: 22px; font-weight: 700; color: var(--brand-ink); margin-top: 2px; }
+.hist-stat .st .delta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.hist-stat .st .delta.good { color: var(--ok); }
+.hist-stat .st .delta.bad { color: var(--warn); }
+.hist-chart { margin-bottom: 14px; }
+.hist-chart h4 { margin: 0 0 6px; font-size: 12px; color: var(--ink-soft); font-weight: 600; display: flex; justify-content: space-between; }
+.hist-chart svg { width: 100%; height: 90px; display: block; background: var(--panel-soft); border-radius: var(--radius-sm); }
+.hist-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.hist-cal .cell { aspect-ratio: 1; border-radius: 4px; background: var(--panel-soft); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--muted); }
+.hist-cal .cell.l0 { background: var(--panel-soft); }
+.hist-cal .cell.l1 { background: #d4ead9; color: var(--brand-ink); }
+.hist-cal .cell.l2 { background: #a8d4b6; color: var(--brand-ink); }
+.hist-cal .cell.l3 { background: #7fc49a; color: #1e4b32; }
+.hist-cal .cell.l4 { background: #4d9f73; color: #fff; }
+.hist-cal .cell.l5 { background: var(--brand); color: #fff; font-weight: 700; }
+.hist-cal .cell.today { outline: 2px solid var(--accent); }
+
+/* Advanced breathing modal */
+.breath-advanced { position: relative; width: 240px; height: 240px; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; }
+.breath-ring { position: absolute; border-radius: 50%; border: 2px solid var(--brand); opacity: 0; }
+.breath-ring.r1 { width: 120px; height: 120px; }
+.breath-ring.r2 { width: 160px; height: 160px; }
+.breath-ring.r3 { width: 200px; height: 200px; }
+.breath-ring.r4 { width: 240px; height: 240px; }
+.breath-ring.active { animation: ringPulse 4s ease-out; }
+@keyframes ringPulse { 0% { opacity: 0.5; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1.4); } }
+.breath-orb { position: relative; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, var(--brand), var(--brand-ink)); box-shadow: 0 0 40px rgba(47,106,74,.4), inset 0 -8px 16px rgba(0,0,0,.2); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; text-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform 1s ease-in-out, background 1s, box-shadow 1s; }
+.breath-orb.inhale { transform: scale(2); box-shadow: 0 0 70px rgba(47,106,74,.55); }
+.breath-orb.hold { background: radial-gradient(circle at 30% 30%, var(--accent), #8a4e1e); }
+.breath-orb.exhale { transform: scale(0.75); background: radial-gradient(circle at 30% 30%, var(--brand-ink), #0f2a18); }
+.breath-pattern { display: flex; gap: 6px; justify-content: center; margin: 12px 0 6px; flex-wrap: wrap; }
+.breath-pattern button { background: var(--panel-soft); border: 1px solid var(--line); color: var(--ink-soft); padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.breath-pattern button.sel { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+/* Walking enhancements */
+.walk-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; text-align: center; }
+.walk-stats .st { background: var(--panel-soft); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 4px; }
+.walk-stats .st .vl { font-size: 18px; font-weight: 700; color: var(--brand-ink); }
+.walk-stats .st .lb { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+.walk-dur-pick { display: flex; gap: 4px; justify-content: center; margin: 4px 0 8px; }
+.walk-dur-pick button { background: var(--panel-soft); border: 1px solid var(--line); color: var(--ink-soft); padding: 4px 10px; border-radius: 999px; font-size: 11px; cursor: pointer; }
+.walk-dur-pick button.sel { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+/* Food library entry */
+.foodlib-entry { display: grid; grid-template-columns: 2fr 1fr 1fr 24px; gap: 4px; margin-bottom: 4px; align-items: center; }
+.foodlib-entry input, .foodlib-entry select { padding: 5px 7px; font-size: 12px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); border-radius: 6px; }
+
+/* Reminder banner */
+#reminderBanner { background: linear-gradient(135deg, var(--accent), #e2a06a); color: #fff; border-radius: var(--radius-sm); padding: 12px 14px; margin: 0 0 12px; display: flex; align-items: center; gap: 10px; animation: pulseBanner 1.2s ease-in-out infinite; box-shadow: 0 2px 10px rgba(196,122,58,.35); }
+#reminderBanner .rb-emoji { font-size: 22px; flex-shrink: 0; }
+#reminderBanner .rb-body { flex: 1; min-width: 0; }
+#reminderBanner .rb-body strong { display: block; font-size: 13.5px; }
+#reminderBanner .rb-body small { font-size: 11px; opacity: .85; }
+#reminderBanner button { background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.4); color: #fff; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+@keyframes pulseBanner { 0%,100% { box-shadow: 0 2px 10px rgba(196,122,58,.35); } 50% { box-shadow: 0 2px 20px rgba(196,122,58,.6); } }
+
+/* Reminders list in settings */
+.rem-entry { display: grid; grid-template-columns: 20px 20px 1fr 90px 24px; gap: 6px; align-items: center; margin-bottom: 4px; background: var(--panel-soft); padding: 5px 7px; border-radius: 6px; }
+.rem-entry input[type=checkbox] { width:16px; height:16px; appearance:none; border:2px solid var(--line); border-radius:4px; position:relative; cursor:pointer; margin:0; }
+.rem-entry input[type=checkbox]:checked { background: var(--brand); border-color: var(--brand); }
+.rem-entry input[type=checkbox]:checked::after { content:"✓"; position:absolute; color:#fff; font-size:10px; font-weight:800; left:1px; top:-4px; }
+.rem-entry input[type=text], .rem-entry input[type=time] { padding: 4px 6px; font-size: 11.5px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); border-radius: 5px; width: 100%; min-width: 0; }
+.rem-entry .emo { font-size: 15px; text-align: center; }
+.rem-entry button.rm { background:var(--panel);border:1px solid var(--line);color:var(--warn);width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:11px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="brand"><span class="leaf">🌿</span> Gut Reboot</span>
+  <span class="spacer"></span>
+  <span class="daynav">
+    <button class="nav" id="prevDay" aria-label="Previous day">‹</button>
+    <input type="date" id="dateInput">
+    <button class="nav" id="nextDay" aria-label="Next day">›</button>
+    <button class="nav" id="settingsBtn" aria-label="Settings" title="Settings">⚙</button>
+  </span>
+</header>
+
+<div class="wrap">
+  <div class="phase" id="phaseLine">
+    <span class="dot"></span>
+    <span id="phaseText">Phase 1 · Elimination · Day 1 of 14</span>
+  </div>
+  <div class="savebar" id="saveBar"><span class="pulse"></span><span id="saveText">Auto-saving locally</span></div>
+
+  <div id="reminderBanner" style="display:none"></div>
+
+  <nav class="tabs" id="tabsNav">
+    <button class="tab active" data-pane="today">🏠 Today</button>
+    <button class="tab" data-pane="food">🍽 Food</button>
+    <button class="tab" data-pane="fruits">🍎 Fruits <span class="badge" id="badge-fruits">0</span></button>
+    <button class="tab" data-pane="nuts">🥜 Nuts <span class="badge" id="badge-nuts">0</span></button>
+    <button class="tab" data-pane="water">💧 Water <span class="badge" id="badge-water">0</span></button>
+    <button class="tab" data-pane="supplements">💊 Supplements <span class="badge" id="badge-sup">0</span></button>
+    <button class="tab" data-pane="symptoms">📊 Symptoms</button>
+    <button class="tab" data-pane="history">📈 History</button>
+  </nav>
+
+  <!-- TAB: TODAY -->
+  <div class="tab-pane active" data-pane="today">
+    <div class="red-flag">
+      <span>⚠️</span>
+      <div>
+        <strong>Reminder from Mr. Kamal</strong>
+        Vomiting blood or coffee-ground material, or an abdominal lump — these need prompt review by your gastroenterologist, independent of this programme.
+      </div>
+    </div>
+
+    <!-- Morning -->
+    <section class="card">
+      <h2><span class="num">1</span> Morning (on waking)</h2>
+      <p class="hint">Target wake 7:30 AM. Step out for 10–15 min morning sunlight before the school run.</p>
+      <div class="checklist" id="morningList"></div>
+    </section>
+
+    <!-- PPI -->
+    <section class="card">
+      <h2><span class="num">2</span> PPI doses</h2>
+      <p class="hint">Record every dose and time. Do not change on your own — only with doctor.</p>
+      <div class="ppi-list" id="ppiList"></div>
+    </section>
+
+    <!-- Weight -->
+    <section class="card">
+      <h2><span class="num">3</span> Weight &amp; energy</h2>
+      <p class="hint">Weigh every Monday morning, before eating, after toilet. Starting weight: 84 kg.</p>
+      <div class="row">
+        <label class="field"><span>Weight (kg)</span><input type="number" id="weightInput" step="0.1" min="40" max="200" inputmode="decimal" placeholder="e.g. 83.6"></label>
+        <label class="field"><span>Morning energy /10</span>
+          <div class="scale ok" data-scale="energy"></div>
+        </label>
+      </div>
+      <div class="weight-note" id="weightNote"></div>
+    </section>
+  </div>
+
+  <!-- TAB: FOOD -->
+  <div class="tab-pane" data-pane="food">
+    <section class="card">
+      <h2><span class="num">🍽</span> Meals · breathing → eat → walk</h2>
+      <p class="hint">Pre-meal 2–3 min diaphragmatic breathing. Post-meal 10 min gentle walk. Add every food item with its weight. Tap 💬 to share.</p>
+      <div id="mealsContainer"></div>
+    </section>
+  </div>
+
+  <!-- TAB: FRUITS -->
+  <div class="tab-pane" data-pane="fruits">
+    <section class="card">
+      <h2><span class="num">🍎</span> Fruits (3× daily)</h2>
+      <p class="hint">Morning, ~12 PM, and ~5 PM. Any except banana. Papaya is well tolerated.</p>
+      <div class="checklist" id="fruitsList"></div>
+    </section>
+  </div>
+
+  <!-- TAB: NUTS -->
+  <div class="tab-pane" data-pane="nuts">
+    <section class="card">
+      <h2><span class="num">🥜</span> Nuts &amp; Seeds (3× any time)</h2>
+      <p class="hint">Spread servings through the day. Soaked almonds are a good default; walnuts, pumpkin seeds, dates work too.</p>
+      <div class="checklist" id="nutsList"></div>
+    </section>
+  </div>
+
+  <!-- TAB: WATER -->
+  <div class="tab-pane" data-pane="water">
+    <section class="card">
+      <h2><span class="num">💧</span> Water · target 2.5–3 L</h2>
+      <p class="hint">Sip between meals, not during. Avoid large amounts near bedtime.</p>
+      <div class="water-display">
+        <div class="water-amount"><span class="num" id="waterNum">0</span><span><span id="waterUnit">ml</span><span class="lt">of 3000 ml</span></span></div>
+        <div class="water-bar"><div class="water-fill" id="waterFill" style="width:0%"></div></div>
+      </div>
+      <div class="water-quick" id="waterQuick"></div>
+      <div class="water-custom">
+        <input type="number" id="waterCustom" inputmode="numeric" min="0" max="2000" placeholder="custom ml (e.g. 125)">
+        <button id="waterCustomBtn">+ Add</button>
+      </div>
+      <div class="water-actions">
+        <button id="waterUndo" disabled>↶ Undo last</button>
+        <button id="waterReset">⟲ Reset to 0</button>
+      </div>
+      <div class="water-info" id="waterInfo"></div>
+    </section>
+  </div>
+
+  <!-- TAB: SUPPLEMENTS -->
+  <div class="tab-pane" data-pane="supplements">
+    <section class="card">
+      <h2 style="display:flex;width:100%"><span class="num">💊</span> Supplements <span style="margin-left:auto;color:var(--muted);font-size:11px;font-weight:400" id="supSummary"></span></h2>
+      <div class="supgrid" id="supGrid"></div>
+    </section>
+  </div>
+
+  <!-- TAB: HISTORY -->
+  <div class="tab-pane" data-pane="history">
+    <section class="card">
+      <h2><span class="num">📈</span> History &amp; trends</h2>
+      <p class="hint">Your past records. Range picker below.</p>
+      <div class="tabrow" style="margin-bottom:12px" id="histRange">
+        <button data-r="7" class="sel">7 days</button>
+        <button data-r="14">14 days</button>
+        <button data-r="30">30 days</button>
+        <button data-r="90">90 days</button>
+      </div>
+      <div id="histView"></div>
+    </section>
+  </div>
+
+  <!-- TAB: SYMPTOMS -->
+  <div class="tab-pane" data-pane="symptoms">
+    <section class="card">
+      <h2><span class="num">📊</span> Night check (before sleep)</h2>
+    <p class="hint">Dinner by 7:30–8 PM. Stay upright 2–3 hours. Left-side sleep, head of bed raised 6–8 inches.</p>
+    <div class="row one">
+      <label class="field">
+        <span>Night-time reflux so far today /10 <small style="color:var(--muted)">(baseline 9)</small></span>
+        <div class="scale warn" data-scale="reflux"></div>
+      </label>
+      <label class="field">
+        <span>Upper abdominal burning /10 <small style="color:var(--muted)">(baseline 8)</small></span>
+        <div class="scale warn" data-scale="burning"></div>
+      </label>
+      <label class="field">
+        <span>Abdominal pain /10 <small style="color:var(--muted)">(baseline 9)</small></span>
+        <div class="scale warn" data-scale="pain"></div>
+      </label>
+      <label class="field">
+        <span>Bloating / early fullness /10 <small style="color:var(--muted)">(baseline 7)</small></span>
+        <div class="scale warn" data-scale="bloating"></div>
+      </label>
+      <label class="field">
+        <span>Nausea /10 <small style="color:var(--muted)">(baseline 6)</small></span>
+        <div class="scale warn" data-scale="nausea"></div>
+      </label>
+      <label class="field"><span>Vomiting episodes today</span><input type="number" id="vomitInput" min="0" max="20" inputmode="numeric" placeholder="0"></label>
+      <label class="field"><span>Vomit colour / notes</span><input type="text" id="vomitNotes" placeholder="e.g. clear, yellow, coffee-ground"></label>
+      <label class="field">
+        <span>Stool · Bristol type <small style="color:var(--muted)">(target 3–4)</small></span>
+        <select id="bristol">
+          <option value="">—</option>
+          <option value="1">Type 1 · hard pellets</option>
+          <option value="2">Type 2 · lumpy sausage</option>
+          <option value="3">Type 3 · cracked sausage ✓</option>
+          <option value="4">Type 4 · smooth sausage ✓</option>
+          <option value="5">Type 5 · soft blobs</option>
+          <option value="6">Type 6 · mushy</option>
+          <option value="7">Type 7 · watery</option>
+        </select>
+      </label>
+      <div class="row">
+        <label class="field"><span>Stool freq. (count)</span><input type="number" id="stoolCount" min="0" max="20" inputmode="numeric" placeholder="2"></label>
+        <label class="field"><span>Urgency /10</span>
+          <div class="scale warn" data-scale="urgency"></div>
+        </label>
+      </div>
+      <label class="field">
+        <span>Difficulty swallowing /10 <small style="color:var(--muted)">(tell doctor if ↑)</small></span>
+        <div class="scale warn" data-scale="swallow"></div>
+      </label>
+      <label class="field">
+        <span>Stress / mood /10</span>
+        <div class="scale warn" data-scale="stress"></div>
+      </label>
+      <label class="field"><span>Bedtime</span><input type="time" id="bedtime"></label>
+      <label class="field"><span>Notes for Mr. Kamal</span><textarea id="notes" placeholder="e.g. tried pumpkin kootu, no burning. Woke 3:10 AM once."></textarea></label>
+    </div>
+  </section>
+
+    <!-- Last night -->
+    <section class="card">
+      <h2><span class="num">🌙</span> Last night</h2>
+      <p class="hint">Fill in the morning after.</p>
+      <div class="row">
+        <label class="field"><span>Woke with acid?</span>
+          <select id="wokeAcid">
+            <option value="">—</option>
+            <option value="no">No, slept through</option>
+            <option value="once">Yes, once</option>
+            <option value="twice">Yes, twice</option>
+            <option value="more">Yes, more</option>
+          </select>
+        </label>
+        <label class="field"><span>If yes, time</span><input type="time" id="wokeTime"></label>
+      </div>
+    </section>
+  </div>
+  <!-- /TAB: SYMPTOMS -->
+
+  <footer class="foot">
+    All data stays on this device · <button class="link" id="exportBtn">Export JSON backup</button> · <button class="link" id="importBtn">Import</button> · <button class="link" id="autoBackupBtn">Auto-backup: <span id="autoBackupState">off</span></button> · <button class="link" id="themeBtn">Toggle theme</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none">
+  </footer>
+</div>
+
+<div class="footerbar">
+  <div class="inner">
+    <button class="quick" id="quickBtn" title="Pick multiple done items and share as one message">⚡ Update</button>
+    <button class="report" id="reportBtn">📤 Full report</button>
+  </div>
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="breathModal">
+  <div class="modal" style="max-width:360px">
+    <h3>🫁 Diaphragmatic breathing</h3>
+    <p class="sub" id="breathSub">Belly rises, chest still. Follow the orb.</p>
+    <div class="breath-pattern" id="breathPatterns">
+      <button data-p="446" class="sel">4-4-6 calm</button>
+      <button data-p="478">4-7-8 sleep</button>
+      <button data-p="4444">Box 4-4-4-4</button>
+      <button data-p="606">Coherent 6-0-6</button>
+    </div>
+    <div class="breath-advanced">
+      <div class="breath-ring r1"></div>
+      <div class="breath-ring r2"></div>
+      <div class="breath-ring r3"></div>
+      <div class="breath-ring r4"></div>
+      <div class="breath-orb" id="breathCircle">Ready</div>
+    </div>
+    <div class="breath-info">
+      <strong id="breathPhase">Tap start</strong>
+      <span id="breathCount">2 min · 0 cycles done</span>
+    </div>
+    <div class="row-btn">
+      <button class="secondary" id="breathCancel">Close</button>
+      <button class="primary" id="breathStart">▶ Start</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="stopwatchModal">
+  <div class="modal">
+    <h3 id="swTitle">☀️ Sunlight stopwatch</h3>
+    <p class="sub" id="swSub">Target 10–15 min. Tap Start when you step out, Stop when you come back in.</p>
+    <div class="walk-vis">
+      <svg class="walk-ring" viewBox="0 0 180 180">
+        <circle class="track" cx="90" cy="90" r="80"></circle>
+        <circle class="prog" cx="90" cy="90" r="80" id="swProg" stroke-dasharray="502.65" stroke-dashoffset="502.65" style="stroke:var(--accent)"></circle>
+      </svg>
+      <div class="walk-time" id="swTime" style="color:var(--accent)">00:00<small>elapsed</small></div>
+    </div>
+    <div class="row-btn">
+      <button class="secondary" id="swCancel">Discard</button>
+      <button class="primary" id="swStart" style="background:var(--accent)">▶ Start</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="walkModal">
+  <div class="modal" style="max-width:360px">
+    <h3>🚶 Post-meal walk</h3>
+    <p class="sub">Gentle pace. Helps food leave the stomach.</p>
+    <div class="walk-dur-pick" id="walkDurPick">
+      <button data-d="5">5 min</button>
+      <button data-d="10" class="sel">10 min</button>
+      <button data-d="15">15 min</button>
+      <button data-d="20">20 min</button>
+    </div>
+    <div class="walk-vis">
+      <svg class="walk-ring" viewBox="0 0 180 180">
+        <circle class="track" cx="90" cy="90" r="80"></circle>
+        <circle class="prog" cx="90" cy="90" r="80" id="walkProg" stroke-dasharray="502.65" stroke-dashoffset="502.65"></circle>
+      </svg>
+      <div class="walk-time" id="walkTime">10:00<small>target</small></div>
+    </div>
+    <div class="walk-stats">
+      <div class="st"><div class="vl" id="walkDist">0</div><div class="lb">metres</div></div>
+      <div class="st"><div class="vl" id="walkSteps">0</div><div class="lb">steps</div></div>
+      <div class="st"><div class="vl" id="walkKcal">0</div><div class="lb">kcal</div></div>
+    </div>
+    <div class="row-btn">
+      <button class="secondary" id="walkCancel">Close</button>
+      <button class="primary" id="walkStart">▶ Start</button>
+    </div>
+    <p class="sub" style="margin:10px 0 0;font-size:11px;font-style:italic">💡 After the walk: gentle calf stretch for 20 s each side keeps reflux down better than sitting.</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="reportModal">
+  <div class="modal report-modal">
+    <h3 id="reportTitle">Report for Mr. Kamal</h3>
+    <p class="sub" id="reportSub">Shares text + photos via WhatsApp. Or copy and paste.</p>
+    <div class="photos-strip" id="rptPhotos"></div>
+    <textarea class="rpt" id="rptText" readonly></textarea>
+    <div class="row-btn">
+      <button class="secondary" id="rptCopy">Copy</button>
+      <button class="wa" id="rptShare">💬 Share on WhatsApp</button>
+    </div>
+    <div style="margin-top:8px"><button class="secondary" id="rptClose" style="width:100%">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal qselect-modal">
+    <h3>⚙ Settings</h3>
+    <p class="sub">Customize your protocol. Changes apply immediately.</p>
+    <div class="qselect-list" style="display:grid;gap:10px">
+      <label class="field"><span>Protocol start date</span><input type="date" id="setStart"></label>
+      <div class="row">
+        <label class="field"><span>Phase 1 duration (days)</span><input type="number" id="setPhase1" min="1" max="60"></label>
+        <label class="field"><span>Target walk (min)</span><input type="number" id="setWalk" min="1" max="60"></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>Breathing (min)</span><input type="number" id="setBreath" min="1" max="10"></label>
+        <label class="field"><span>Starting weight (kg)</span><input type="number" id="setWeightStart" step="0.1" min="30" max="200"></label>
+      </div>
+      <label class="field"><span>Your name (shown in messages)</span><input type="text" id="setPatient"></label>
+      <label class="field"><span>Mentor name</span><input type="text" id="setMentor"></label>
+      <label class="field"><span>Mentor WhatsApp (optional, e.g. 91XXXXXXXXXX)</span><input type="text" id="setMentorPhone" inputmode="tel" placeholder="country code + number, no +"></label>
+
+      <div style="margin-top:4px">
+        <h4 style="font-size:11px;text-transform:uppercase;color:var(--muted);margin:4px 0 8px;letter-spacing:.06em;font-weight:700">Supplements</h4>
+        <div id="setSupList"></div>
+        <button class="additem" id="setSupAdd">+ Add new supplement</button>
+      </div>
+
+      <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line)">
+        <h4 style="font-size:11px;text-transform:uppercase;color:var(--muted);margin:0 0 4px;letter-spacing:.06em;font-weight:700">My food library</h4>
+        <p style="font-size:11px;color:var(--muted);margin:0 0 8px">Saved foods appear as quick-tap chips when adding a meal item.</p>
+        <div id="setFoodList"></div>
+        <button class="additem" id="setFoodAdd">+ Add food to library</button>
+      </div>
+
+      <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line)">
+        <h4 style="font-size:11px;text-transform:uppercase;color:var(--muted);margin:0 0 4px;letter-spacing:.06em;font-weight:700">🔔 Reminders</h4>
+        <p style="font-size:11px;color:var(--muted);margin:0 0 8px">In-app pings fire when the app is open. For reliable screen-off alerts, export to Google Calendar — those alarms ring even when the phone is locked.</p>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin:6px 0">
+          <input type="checkbox" id="setRemEnable" style="width:18px;height:18px;appearance:none;border:2px solid var(--line);border-radius:4px;position:relative;cursor:pointer" data-sup-toggle="rem-enable">
+          <span>Enable in-app notifications</span>
+        </label>
+        <div id="setRemList"></div>
+        <button class="additem" id="setRemAdd">+ Add reminder</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">
+          <label class="field" style="margin:0"><span>Water reminder (min, 0 = off)</span><input type="number" id="setRemWater" min="0" max="240" step="15" placeholder="90"></label>
+          <label class="field" style="margin:0"><span>Quiet hours (start → end)</span>
+            <div style="display:flex;gap:4px">
+              <input type="time" id="setRemQuietStart" style="flex:1" title="Reminders pause from this time">
+              <input type="time" id="setRemQuietEnd" style="flex:1" title="Reminders resume at this time">
+            </div>
+          </label>
+        </div>
+        <button class="additem" id="setRemExport" style="margin-top:10px;border-color:var(--brand);color:var(--brand-ink);background:var(--brand-soft);font-weight:600">📅 Export reminders to Calendar (.ics)</button>
+        <p id="setRemStatus" style="font-size:11px;color:var(--muted);margin:6px 0 0;text-align:center"></p>
+      </div>
+
+      <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--line)">
+        <h4 style="font-size:11px;text-transform:uppercase;color:var(--muted);margin:0 0 8px;letter-spacing:.06em;font-weight:700">Danger zone</h4>
+        <button class="additem" id="setClear" style="border-color:var(--warn);color:var(--warn)">⚠ Clear ALL data on this device</button>
+      </div>
+    </div>
+    <div class="row-btn">
+      <button class="secondary" id="setCancel">Cancel</button>
+      <button class="primary" id="setSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="quickModal">
+  <div class="modal qselect-modal">
+    <h3>⚡ Compose quick update</h3>
+    <p class="sub">Tick the items to include, then send as one WhatsApp message.</p>
+    <div class="qselect-head">
+      <button data-qf="new">Since last update</button>
+      <button data-qf="all">Select all</button>
+      <button data-qf="none">Select none</button>
+    </div>
+    <p class="qselect-count" id="qCount"><b>0</b> items selected</p>
+    <div class="qselect-list" id="qList"></div>
+    <div class="row-btn">
+      <button class="secondary" id="qCancel">Cancel</button>
+      <button class="wa" id="qShare">💬 Share on WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastText"></span></div>
+
+<script>
+(function(){
+'use strict';
+
+// ---------- CONFIG ----------
+// Protocol start / patient / mentor / phase1 are now read from meta.settings
+function PROTOCOL_START() { return (meta && meta.settings && meta.settings.protocolStart) || DEFAULT_SETTINGS.protocolStart; }
+function PATIENT() { return (meta && meta.settings && meta.settings.patient) || DEFAULT_SETTINGS.patient; }
+function MENTOR() { return (meta && meta.settings && meta.settings.mentor) || DEFAULT_SETTINGS.mentor; }
+function PHASE1_DAYS() { return (meta && meta.settings && meta.settings.phase1Days) || DEFAULT_SETTINGS.phase1Days; }
+function WALK_MINUTES() { return (meta && meta.settings && meta.settings.walkMinutes) || DEFAULT_SETTINGS.walkMinutes; }
+function BREATH_MINUTES() { return (meta && meta.settings && meta.settings.breathMinutes) || DEFAULT_SETTINGS.breathMinutes; }
+function DAY_NUMBER(iso) { return daysBetween(PROTOCOL_START(), iso || currentDate) + 1; }
+function PHASE_LABEL(iso) {
+  const day = DAY_NUMBER(iso);
+  const p1 = PHASE1_DAYS();
+  if (day < 1) return `Pre-start · starts ${PROTOCOL_START()}`;
+  if (day <= p1) return `Phase 1 · Elimination · Day ${day} of ${p1}`;
+  if (day <= p1 + 90) return `Phase 2 · Reintroduction · Day ${day}`;
+  return `Phase 3 · Maintenance · Day ${day}`;
+}
+
+const MORNING_ITEMS = [
+  {id:'m_sun',  label:'Morning sunlight', sub:'10–15 min target · before school run', hasWeight:false, hasMinutes:true, hasTimer:true, suggestMinutes:12},
+  {id:'m_water',label:'Warm water + 1 tbsp honey + few drops lemon', sub:'alt: cumin / fennel / coriander-seed water', hasWeight:false},
+];
+const FRUITS = [
+  {id:'f1', label:'Fruit · morning',   sub:'any except banana · papaya tolerated', hasWeight:true, hasUnit:true, defaultName:'Papaya', defaultUnit:'g'},
+  {id:'f2', label:'Fruit · ~12:00 PM', sub:'midday fruit',                          hasWeight:true, hasUnit:true, defaultName:'',       defaultUnit:'g'},
+  {id:'f3', label:'Fruit · ~5:00 PM',  sub:'evening fruit',                         hasWeight:true, hasUnit:true, defaultName:'',       defaultUnit:'g'},
+];
+const NUTS = [
+  {id:'n1', label:'Nuts / seeds · serving 1', sub:'e.g. 6–8 overnight-soaked almonds', hasWeight:true, hasUnit:true, defaultName:'Almonds', defaultWeight:8, defaultUnit:'nos'},
+  {id:'n2', label:'Nuts / seeds · serving 2', sub:'any time',                           hasWeight:true, hasUnit:true, defaultName:'', defaultUnit:'g'},
+  {id:'n3', label:'Nuts / seeds · serving 3', sub:'any time',                           hasWeight:true, hasUnit:true, defaultName:'', defaultUnit:'g'},
+];
+
+const MEALS = [
+  {id:'bf', title:'Breakfast',  defaultTime:'08:00', suggest:'idli / idiyappam / dosai (1–2) with mild chutney · or rice kanji (not fermented)'},
+  {id:'ln', title:'Lunch',      defaultTime:'13:00', suggest:'white rice + moong dal (small) + 1–2 cooked veg (pumpkin, bottle gourd, ridge gourd, snake gourd, carrot)'},
+  {id:'dn', title:'Dinner',     defaultTime:'19:30', suggest:'LIGHTEST meal · by 7:30–8 PM · kanji or idiyappam + cooked veg · stay upright 2–3 hrs after'},
+];
+
+const DEFAULT_SUPPLEMENTS = [
+  {id:'protein',  name:'Protein powder',  sub:'1–2 scoops · morning OR afternoon', slots:[1,0,0]},
+  {id:'dailyplus',name:'Daily Plus',      sub:'morning',                            slots:[1,0,0]},
+  {id:'omega3',   name:'Omega 3',         sub:'morning OR afternoon',               slots:[1,0,0]},
+  {id:'calmg',    name:'CalmagD + K2',    sub:'all three · after meal',             slots:[1,1,1]},
+  {id:'prepro',   name:'Pre & Probiotic', sub:'afternoon · after meal',             slots:[0,1,0]},
+  {id:'fiber',    name:'Fiber',           sub:'30 min before meal · morning',       slots:[1,0,0]},
+  {id:'psyllium', name:'Psyllium husk',   sub:'night',                              slots:[0,0,1]},
+  {id:'zinc',     name:'Zinc carnosine',  sub:'30 min before meal · AM & night',    slots:[1,0,1]},
+  {id:'slippery', name:'Slippery elm',    sub:'15 min after lunch',                 slots:[0,1,0]},
+  {id:'vitb',     name:'Vitamin B',       sub:'night',                              slots:[0,0,1]},
+];
+let SUPPLEMENTS = DEFAULT_SUPPLEMENTS.slice();
+
+const DEFAULT_SETTINGS = {
+  protocolStart: '2026-10-28',
+  phase1Days: 14,
+  patient: 'Srinivasan',
+  mentor: 'Mr. Kamal',
+  mentorPhone: '',
+  weightStart: 84,
+  heightCm: 171,
+  walkMinutes: 10,
+  breathMinutes: 2,
+};
+
+const UNITS = ['g', 'nos', 'ml', 'cup', 'tbsp', 'tsp', 'pcs', 'bowl'];
+
+// ---------- STATE ----------
+const DAY_KEY = (d) => 'gr_' + d;
+const META_KEY = 'gr_meta';
+let currentDate = toISO(new Date());
+let data = loadDay(currentDate);
+let photoDB = null;
+let meta = loadMeta();
+
+// ---------- UTILS ----------
+function toISO(d) {
+  const dt = (d instanceof Date) ? d : new Date(d);
+  const y = dt.getFullYear(), m = String(dt.getMonth()+1).padStart(2,'0'), day = String(dt.getDate()).padStart(2,'0');
+  return y+'-'+m+'-'+day;
+}
+function daysBetween(aISO, bISO) {
+  const a = new Date(aISO), b = new Date(bISO);
+  return Math.round((b - a) / 86400000);
+}
+function nowHM() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+function fmtTime(hm) {
+  if(!hm) return '';
+  if (typeof hm === 'number') { // timestamp
+    const d = new Date(hm);
+    hm = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  }
+  const [h,m] = hm.split(':').map(Number);
+  const ap = h >= 12 ? 'PM' : 'AM';
+  const hh = ((h+11)%12)+1;
+  return hh + ':' + String(m).padStart(2,'0') + ' ' + ap;
+}
+function fmtDate(iso) {
+  return new Date(iso + 'T12:00:00').toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+}
+function freshDay() {
+  return {
+    date: currentDate,
+    morning: {},         // {m_sun: {done:true, at: ts}}
+    fruits: {},          // {f1: {done:true, at: ts, name: 'papaya', weightG: 150}, f2: {...}, f3: {...}}
+    nuts: {},            // {n1: {done:true, at: ts, name: 'almonds', weightG: 8}, n2: {...}, n3: {...}}
+    meals: {
+      bf: {items: []}, ln: {items: []}, dn: {items: []}
+    },
+    supplements: {},
+    water: 0,
+    ppi: [],
+    weight: '',
+    scores: {},
+    vomit: 0,
+    vomitNotes: '',
+    bristol: '',
+    stoolCount: '',
+    bedtime: '',
+    notes: '',
+    wokeAcid: '',
+    wokeTime: '',
+  };
+}
+function migrate(obj) {
+  const o = Object.assign(freshDay(), obj);
+  o.fruits = o.fruits || {};
+  o.nuts = o.nuts || {};
+  for (const k of Object.keys(o.morning || {})) {
+    const v = o.morning[k];
+    if (typeof v === 'boolean') o.morning[k] = {done: v, at: v ? Date.now() : 0};
+    else if (v && typeof v === 'object' && typeof v.done === 'undefined') o.morning[k] = {done: !!v, at: 0};
+  }
+  // Migrate legacy m_fruit -> fruits.f1, m_alm -> nuts.n1
+  if (o.morning.m_fruit) {
+    const v = o.morning.m_fruit;
+    o.fruits.f1 = Object.assign({done:false,at:0}, o.fruits.f1 || {}, {
+      done: !!v.done, at: v.at || 0, name: v.name || '', weightG: v.weightG || null
+    });
+    delete o.morning.m_fruit;
+  }
+  if (o.morning.m_alm) {
+    const v = o.morning.m_alm;
+    o.nuts.n1 = Object.assign({done:false,at:0}, o.nuts.n1 || {}, {
+      done: !!v.done, at: v.at || 0, name: v.name || 'Almonds', weightG: v.weightG || 8
+    });
+    delete o.morning.m_alm;
+  }
+  // Normalise fruits/nuts shape
+  for (const k of Object.keys(o.fruits || {})) {
+    const v = o.fruits[k];
+    if (typeof v === 'boolean') o.fruits[k] = {done:v, at: v ? Date.now() : 0};
+    else if (v && typeof v === 'object' && typeof v.done === 'undefined') o.fruits[k] = {done:!!v, at:0};
+  }
+  for (const k of Object.keys(o.nuts || {})) {
+    const v = o.nuts[k];
+    if (typeof v === 'boolean') o.nuts[k] = {done:v, at: v ? Date.now() : 0};
+    else if (v && typeof v === 'object' && typeof v.done === 'undefined') o.nuts[k] = {done:!!v, at:0};
+  }
+  for (const k of Object.keys(o.supplements || {})) {
+    const v = o.supplements[k];
+    if (typeof v === 'boolean') o.supplements[k] = {done: v, at: v ? Date.now() : 0};
+    else if (v && typeof v === 'object' && typeof v.done === 'undefined') o.supplements[k] = {done: !!v, at: 0};
+  }
+  for (const mid of ['bf','ln','dn']) {
+    o.meals[mid] = o.meals[mid] || {};
+    if (!Array.isArray(o.meals[mid].items)) o.meals[mid].items = [];
+  }
+  return o;
+}
+function loadDay(iso) {
+  try {
+    const raw = localStorage.getItem(DAY_KEY(iso));
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      currentDate = iso;
+      return migrate(parsed);
+    }
+  } catch(e) {}
+  currentDate = iso;
+  const d = freshDay();
+  d.date = iso;
+  return d;
+}
+let saveTimer = null;
+function saveDay() {
+  try { localStorage.setItem(DAY_KEY(data.date), JSON.stringify(data)); } catch(e){ console.warn('save',e); }
+  showSave();
+  if (meta.autoBackup) scheduleAutoBackup();
+}
+function showSave() {
+  const t = document.getElementById('saveText');
+  const d = new Date();
+  t.textContent = `Saved at ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+}
+function loadMeta() {
+  let obj;
+  try { obj = JSON.parse(localStorage.getItem(META_KEY)||'{}'); } catch(e){ obj = {}; }
+  const m = Object.assign({autoBackup:false, lastBackup:0, theme:'', lastQuickShare:0, settings:{}, customSupplements:[], foodLibrary:[], activeTab:'today', reminders:null}, obj);
+  m.settings = Object.assign({}, DEFAULT_SETTINGS, m.settings || {});
+  m.customSupplements = Array.isArray(m.customSupplements) ? m.customSupplements : [];
+  m.foodLibrary = Array.isArray(m.foodLibrary) ? m.foodLibrary : [];
+  if (!m.reminders) {
+    m.reminders = {
+      enabled: false,
+      entries: [
+        {id:'r_bf_breath', label:'Pre-breakfast breathing', emoji:'🫁', time:'07:55'},
+        {id:'r_bf',        label:'Breakfast',              emoji:'🍽', time:'08:00'},
+        {id:'r_fruit1',    label:'Morning fruit',          emoji:'🍎', time:'10:30'},
+        {id:'r_fruit2',    label:'Midday fruit',           emoji:'🍎', time:'12:00'},
+        {id:'r_ln_breath', label:'Pre-lunch breathing',    emoji:'🫁', time:'12:55'},
+        {id:'r_ln',        label:'Lunch',                  emoji:'🍽', time:'13:00'},
+        {id:'r_slip',      label:'Slippery elm',           emoji:'💊', time:'13:15'},
+        {id:'r_fruit3',    label:'Evening fruit',          emoji:'🍎', time:'17:00'},
+        {id:'r_dn_breath', label:'Pre-dinner breathing',   emoji:'🫁', time:'19:25'},
+        {id:'r_dn',        label:'Dinner by 7:30–8 PM',    emoji:'🍽', time:'19:30'},
+        {id:'r_sup_night', label:'Night supplements',      emoji:'💊', time:'21:30'},
+        {id:'r_bedtime',   label:'Bedtime wind-down',      emoji:'😴', time:'22:30'},
+      ].map(r => Object.assign({enabled:true, days:[1,1,1,1,1,1,1]}, r)),
+      waterIntervalMin: 90,
+      quietStart: '22:00',
+      quietEnd:   '06:30',
+      lastWaterPing: 0,
+      lastFired: {}, // id -> 'YYYY-MM-DD'
+    };
+  }
+  // Rebuild SUPPLEMENTS from defaults + customs; disabled defaults can be hidden later
+  SUPPLEMENTS = DEFAULT_SUPPLEMENTS.filter(d => !(m.settings.disabledSupplements||[]).includes(d.id))
+                                   .concat(m.customSupplements);
+  return m;
+}
+function saveMeta() {
+  try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch(e){}
+}
+
+// ---------- INDEXEDDB for photos ----------
+function openPhotoDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open('gr_photos', 1);
+    req.onupgradeneeded = () => { req.result.createObjectStore('photos'); };
+    req.onsuccess = () => res(req.result);
+    req.onerror  = () => rej(req.error);
+  });
+}
+async function putPhoto(id, blob) {
+  if (!photoDB) photoDB = await openPhotoDB().catch(()=>null);
+  if (!photoDB) return false;
+  return new Promise((res) => {
+    try {
+      const tx = photoDB.transaction('photos','readwrite');
+      tx.objectStore('photos').put(blob, id);
+      tx.oncomplete = () => res(true);
+      tx.onerror    = () => res(false);
+    } catch(e) { res(false); }
+  });
+}
+async function getPhoto(id) {
+  if (!photoDB) photoDB = await openPhotoDB().catch(()=>null);
+  if (!photoDB) return null;
+  return new Promise((res) => {
+    try {
+      const tx = photoDB.transaction('photos','readonly');
+      const r = tx.objectStore('photos').get(id);
+      r.onsuccess = () => res(r.result || null);
+      r.onerror   = () => res(null);
+    } catch(e) { res(null); }
+  });
+}
+
+// ---------- PHOTO WATERMARK ----------
+async function watermarkPhoto(file) {
+  return new Promise(async (resolve) => {
+    try {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        // Scale down big photos; mobile cams can be 12 MP
+        const MAX = 1600;
+        let w = img.width, h = img.height;
+        if (w > MAX || h > MAX) {
+          const r = Math.min(MAX/w, MAX/h);
+          w = Math.round(w*r); h = Math.round(h*r);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        // Overlay stamp bottom-left
+        const d = new Date();
+        const stamp = `${d.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'})}  ${fmtTime(d.getTime())}`;
+        const stamp2 = `${PATIENT()} · Gut Reboot`;
+        const fontSize = Math.max(16, Math.round(w/40));
+        ctx.font = `600 ${fontSize}px -apple-system, "Segoe UI", sans-serif`;
+        const m1 = ctx.measureText(stamp).width;
+        const m2 = ctx.measureText(stamp2).width;
+        const padX = Math.round(fontSize*0.6), padY = Math.round(fontSize*0.5), gap = Math.round(fontSize*0.3);
+        const boxW = Math.max(m1, m2) + padX*2;
+        const boxH = fontSize*2 + gap + padY*2;
+        const x = Math.round(fontSize*0.6), y = h - boxH - Math.round(fontSize*0.6);
+        // Semi-transparent background
+        ctx.fillStyle = 'rgba(10,20,15,0.72)';
+        roundRect(ctx, x, y, boxW, boxH, Math.round(fontSize*0.3));
+        ctx.fill();
+        // Accent dot
+        ctx.fillStyle = '#7fc49a';
+        ctx.beginPath();
+        ctx.arc(x + padX + fontSize*0.3, y + padY + fontSize*0.5, fontSize*0.3, 0, Math.PI*2);
+        ctx.fill();
+        // Text
+        ctx.fillStyle = '#fff';
+        ctx.textBaseline = 'top';
+        ctx.fillText(stamp, x + padX + fontSize*1.0, y + padY);
+        ctx.font = `400 ${Math.round(fontSize*0.72)}px -apple-system, "Segoe UI", sans-serif`;
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.fillText(stamp2, x + padX + fontSize*1.0, y + padY + fontSize + gap);
+
+        canvas.toBlob((blob) => {
+          URL.revokeObjectURL(url);
+          resolve(blob || file);
+        }, 'image/jpeg', 0.85);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    } catch(e) { resolve(file); }
+  });
+}
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+// ---------- SHARE ----------
+async function shareWA(text, files) {
+  // Try native share with files first (phones)
+  try {
+    if (navigator.canShare && files && files.length && navigator.canShare({files, text})) {
+      await navigator.share({files, text, title: 'Daily update'});
+      toast('Shared');
+      return;
+    }
+  } catch(e){}
+  try {
+    if (navigator.share) { await navigator.share({text, title: 'Daily update'}); toast('Shared'); return; }
+  } catch(e){}
+  // WhatsApp web link fallback (text only). Target mentor phone when configured.
+  const phone = (meta && meta.settings && meta.settings.mentorPhone) || '';
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+}
+function toast(text, action) {
+  const t = document.getElementById('toast');
+  const tx = document.getElementById('toastText');
+  tx.innerHTML = text;
+  t.classList.add('show');
+  if (action) {
+    const b = document.createElement('button');
+    b.textContent = action.label;
+    b.onclick = () => { action.onClick(); t.classList.remove('show'); };
+    tx.appendChild(b);
+  }
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ---------- RENDER ----------
+function renderAll() {
+  document.getElementById('dateInput').value = currentDate;
+  document.getElementById('phaseText').textContent = PHASE_LABEL();
+  document.getElementById('autoBackupState').textContent = meta.autoBackup ? 'on (daily)' : 'off';
+
+  renderMorning();
+  renderItemList(document.getElementById('fruitsList'), FRUITS, 'fruits', '🍎 Fruit');
+  renderItemList(document.getElementById('nutsList'), NUTS, 'nuts', '🥜 Nuts/seeds');
+  renderMeals();
+  renderSupplements();
+  renderWater();
+  renderPPI();
+  renderWeight();
+  renderScales();
+  renderMisc();
+}
+
+function statusMark(done, at) {
+  if (done) return `<span class="mark yes"><span class="ic">✓</span>${at ? fmtTime(at) : ''}</span>`;
+  return `<span class="mark no"><span class="ic">✗</span>pending</span>`;
+}
+
+function walkedAt(w) { return (w && typeof w === 'object') ? w.at : (typeof w === 'number' ? w : 0); }
+function walkedMins(w) { return (w && typeof w === 'object' && w.minutes) ? w.minutes : (typeof w === 'number' ? WALK_MINUTES() : 0); }
+function walkedPartial(w) { return !!(w && typeof w === 'object' && w.partial); }
+function walkedLabel(w) { const m = walkedMins(w); return m ? (m + ' min' + (walkedPartial(w) ? ' (stopped early)' : '')) : ''; }
+
+function renderMorning() {
+  renderItemList(document.getElementById('morningList'), MORNING_ITEMS, 'morning', '🌅 Morning');
+}
+
+function renderItemList(el, items, bucketKey, groupLabel) {
+  if (!el) return;
+  const bucket = data[bucketKey] = data[bucketKey] || {};
+  el.innerHTML = '';
+  items.forEach(it => {
+    const state = bucket[it.id] || {done:false, at:0};
+    const row = document.createElement('div');
+    row.className = 'chk-row';
+    let extraInputs = '';
+    if (it.hasWeight) {
+      const currentUnit = state.unit || it.defaultUnit || 'g';
+      const unitSelect = it.hasUnit
+        ? `<select class="wu" data-ilist-unit="${it.id}">${UNITS.map(u => `<option value="${u}"${u===currentUnit?' selected':''}>${u}</option>`).join('')}</select>`
+        : `<span class="suffix">g</span>`;
+      const hint = it.defaultName || (bucketKey === 'fruits' ? 'papaya, pear, guava, apple, chikoo...' : (bucketKey === 'nuts' ? 'almonds, walnuts, pumpkin seeds, dates...' : 'name'));
+      extraInputs = `
+        <div class="wt-inputs name-row">
+          <input class="name" type="text" placeholder="✍️ What? e.g. ${hint}" value="${(state.name||it.defaultName||'').replace(/"/g,'&quot;')}" data-ilist-name="${it.id}">
+        </div>
+        <div class="wt-inputs qty-row">
+          <input class="wg" type="number" inputmode="decimal" placeholder="how much?" min="0" step="any" value="${state.weightG!=null ? state.weightG : (it.defaultWeight||'')}" data-ilist-weight="${it.id}">
+          ${unitSelect}
+        </div>`;
+    }
+    if (it.hasMinutes) {
+      extraInputs += `
+        <div class="wt-inputs">
+          <input class="wg" type="number" inputmode="numeric" placeholder="min" min="0" max="60" value="${state.minutes!=null ? state.minutes : ''}" data-ilist-minutes="${it.id}" style="width:72px">
+          <span class="suffix" style="margin-left:-24px;margin-right:0;color:var(--muted);font-size:11px;align-self:center;padding-left:4px">min</span>
+        </div>`;
+    }
+    const timerBtn = it.hasTimer ? `<button class="share-btn" data-ilist-timer="${it.id}" style="background:var(--accent)" title="Start a stopwatch and tap stop when done">⏱</button>` : '';
+    row.innerHTML = `
+      <input type="checkbox" ${state.done ? 'checked' : ''} data-ilist-chk="${it.id}">
+      <span class="lbl">
+        <span>${it.label} ${state.done ? `<span class="lt">· ${fmtTime(state.at)}${it.hasMinutes && state.minutes ? ' · '+state.minutes+' min' : ''}</span>` : ''}</span>
+        ${it.sub ? `<small>${it.sub}</small>` : ''}
+        ${extraInputs}
+      </span>
+      ${timerBtn}
+      <button class="share-btn" ${state.done ? '' : 'disabled'} data-ilist-share="${it.id}" title="Share this to WhatsApp">💬</button>
+    `;
+    el.appendChild(row);
+  });
+
+  el.querySelectorAll('[data-ilist-timer]').forEach(b => {
+    b.onclick = () => openStopwatch(bucketKey, b.dataset.ilistTimer, groupLabel, items);
+  });
+
+  el.querySelectorAll('[data-ilist-chk]').forEach(cb => {
+    cb.onchange = () => {
+      const id = cb.dataset.ilistChk;
+      const was = bucket[id] || {};
+      if (cb.checked) bucket[id] = Object.assign({}, was, {done:true, at: Date.now()});
+      else bucket[id] = Object.assign({}, was, {done:false, at:0});
+      saveDay();
+      renderItemList(el, items, bucketKey, groupLabel);
+    };
+  });
+  el.querySelectorAll('[data-ilist-name]').forEach(inp => {
+    inp.oninput = () => {
+      const id = inp.dataset.ilistName;
+      bucket[id] = Object.assign({done:false,at:0}, bucket[id], {name: inp.value});
+      saveDay();
+    };
+  });
+  el.querySelectorAll('[data-ilist-weight]').forEach(inp => {
+    inp.oninput = () => {
+      const id = inp.dataset.ilistWeight;
+      bucket[id] = Object.assign({done:false,at:0}, bucket[id], {weightG: inp.value ? Number(inp.value) : null});
+      saveDay();
+    };
+  });
+  el.querySelectorAll('[data-ilist-unit]').forEach(sel => {
+    sel.onchange = () => {
+      const id = sel.dataset.ilistUnit;
+      bucket[id] = Object.assign({done:false,at:0}, bucket[id], {unit: sel.value});
+      saveDay();
+    };
+  });
+  el.querySelectorAll('[data-ilist-minutes]').forEach(inp => {
+    inp.oninput = () => {
+      const id = inp.dataset.ilistMinutes;
+      bucket[id] = Object.assign({done:false,at:0}, bucket[id], {minutes: inp.value ? Number(inp.value) : null});
+      saveDay();
+    };
+  });
+  el.querySelectorAll('[data-ilist-share]').forEach(b => {
+    b.onclick = () => {
+      const id = b.dataset.ilistShare;
+      const it = items.find(x => x.id === id);
+      const s = bucket[id] || {};
+      let line = `✅ *${groupLabel}* · ${it.label}  ·  Day ${DAY_NUMBER()}`;
+      if (s.at) line += `\n⏰ ${fmtTime(s.at)}`;
+      if (it.hasMinutes && s.minutes) line += `\n☀️ ${s.minutes} min`;
+      if (it.hasWeight && (s.name || s.weightG)) {
+        const u = s.unit || it.defaultUnit || 'g';
+        line += `\n🍽 ${s.name || it.defaultName || '—'}${s.weightG ? ' · '+s.weightG+' '+u : ''}`;
+      }
+      line += `\n— ${PATIENT()}`;
+      shareWA(line);
+    };
+  });
+}
+
+function itemDetailString(it, s) {
+  const parts = [];
+  if (s.name || s.weightG) {
+    const u = s.unit || it.defaultUnit || 'g';
+    parts.push((s.name || it.defaultName || '—') + (s.weightG ? ' · ' + s.weightG + ' ' + u : ''));
+  }
+  if (it.hasMinutes && s.minutes) parts.push(s.minutes + ' min');
+  return parts.join(' · ');
+}
+
+function renderMeals() {
+  const el = document.getElementById('mealsContainer');
+  el.innerHTML = '';
+  MEALS.forEach(meal => {
+    const m = data.meals[meal.id] = Object.assign({items:[]}, data.meals[meal.id]);
+    const card = document.createElement('div');
+    card.className = 'meal';
+    const totalsStr = mealTotalsByUnit(m.items||[]);
+    card.innerHTML = `
+      <div class="mhead">
+        <span class="mtitle">${meal.title}</span>
+        <span class="mtime">${m.time ? '⏰ '+fmtTime(m.time) : 'not logged yet'}${totalsStr ? ' · '+totalsStr : ''}</span>
+      </div>
+
+      <div class="step-row">
+        <span class="ic">🫁</span>
+        <span class="lbl">
+          <div class="top"><strong>Pre-meal breathing</strong> ${statusMark(!!m.breathed, m.breathed)}</div>
+          <small>2–3 min · belly, not chest</small>
+        </span>
+        <span class="act">
+          <button class="go" data-breath="${meal.id}">${m.breathed ? 'Redo' : 'Start'}</button>
+          <button class="share-btn" ${m.breathed ? '' : 'disabled'} data-share-breath="${meal.id}">💬</button>
+        </span>
+      </div>
+
+      <div class="photo-block">
+        <div class="top">
+          <div class="thumb" data-photo="${meal.id}" id="thumb_${meal.id}">
+            ${m.photoId ? '…loading' : '📷<br>Photo<br><small style="color:var(--muted)">tap</small>'}
+          </div>
+          <div style="flex:1;min-width:0">
+            <div class="items-head">
+              <span>${meal.title} items</span>
+              <span style="color:var(--muted);font-weight:400">${(m.items||[]).filter(x => x.name || x.weightG).length} item${(m.items||[]).filter(x => x.name || x.weightG).length===1?'':'s'}</span>
+            </div>
+            <div id="items_${meal.id}"></div>
+            <div class="chips" id="chips_${meal.id}"></div>
+            <button class="additem" data-additem="${meal.id}">+ Add blank food item</button>
+            <div class="suggest">suggest: ${meal.suggest}</div>
+            <div class="notes-row">
+              <textarea data-notes="${meal.id}" placeholder="notes (optional) — e.g. kanji was warm not hot, no burning after">${m.notes || ''}</textarea>
+            </div>
+            <input type="file" accept="image/*" capture="environment" data-photoin="${meal.id}" style="display:none">
+            <div style="display:flex; gap:6px; margin-top:8px; align-items:center;">
+              <span style="font-size:12px;color:var(--muted);flex:1">${m.photoId ? '📷 photo saved with timestamp' : 'photo + weights needed'}</span>
+              <button class="share-btn" ${(m.photoId || (m.items||[]).length) ? '' : 'disabled'} data-share-meal="${meal.id}" title="Share this meal to WhatsApp">💬</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <span class="ic">🚶</span>
+        <span class="lbl">
+          <div class="top"><strong>Post-meal walk</strong> ${statusMark(!!m.walked, walkedAt(m.walked))}</div>
+          <small>${m.walked ? walkedLabel(m.walked) : (WALK_MINUTES()+' min target · gentle pace')}</small>
+        </span>
+        <span class="act">
+          <button class="go" data-walk="${meal.id}">${m.walked ? 'Redo' : 'Start'}</button>
+          <button class="share-btn" ${m.walked ? '' : 'disabled'} data-share-walk="${meal.id}">💬</button>
+        </span>
+      </div>
+    `;
+    el.appendChild(card);
+
+    // Thumbnail load
+    if (m.photoId) {
+      getPhoto(m.photoId).then(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const t = document.getElementById('thumb_' + meal.id);
+        if (t) t.innerHTML = `<img src="${url}"><div class="retake">retake</div>`;
+      });
+    }
+    renderItems(meal.id);
+  });
+
+  // Wire up
+  el.querySelectorAll('[data-breath]').forEach(b => b.onclick = () => openBreath(b.dataset.breath));
+  el.querySelectorAll('[data-walk]').forEach(b => b.onclick = () => openWalk(b.dataset.walk));
+  el.querySelectorAll('[data-photo]').forEach(t => t.onclick = () => el.querySelector(`[data-photoin="${t.dataset.photo}"]`).click());
+  el.querySelectorAll('[data-notes]').forEach(ta => { ta.oninput = () => { data.meals[ta.dataset.notes].notes = ta.value; saveDay(); }; });
+  el.querySelectorAll('[data-additem]').forEach(b => b.onclick = () => { data.meals[b.dataset.additem].items.push({name:'', weightG:''}); saveDay(); renderItems(b.dataset.additem); });
+
+  el.querySelectorAll('[data-photoin]').forEach(inp => {
+    inp.onchange = async e => {
+      const mid = inp.dataset.photoin;
+      const file = e.target.files[0]; if (!file) return;
+      toast('Processing photo…');
+      const stamped = await watermarkPhoto(file);
+      const photoId = `${currentDate}_${mid}_${Date.now()}`;
+      const ok = await putPhoto(photoId, stamped);
+      if (ok) {
+        // Clean up old photo
+        if (data.meals[mid].photoId && photoDB) {
+          try { photoDB.transaction('photos','readwrite').objectStore('photos').delete(data.meals[mid].photoId); } catch(e){}
+        }
+        data.meals[mid].photoId = photoId;
+        data.meals[mid].photoAt = Date.now();
+        if (!data.meals[mid].time) data.meals[mid].time = nowHM();
+        saveDay();
+        renderMeals();
+      } else {
+        toast('Could not save photo');
+      }
+    };
+  });
+
+  el.querySelectorAll('[data-share-breath]').forEach(b => b.onclick = () => sharePerAction(b.dataset.shareBreath, 'breath'));
+  el.querySelectorAll('[data-share-walk]').forEach(b => b.onclick = () => sharePerAction(b.dataset.shareWalk, 'walk'));
+  el.querySelectorAll('[data-share-meal]').forEach(b => b.onclick = () => sharePerAction(b.dataset.shareMeal, 'meal'));
+}
+
+function renderItems(mid) {
+  const box = document.getElementById('items_' + mid);
+  if (!box) return;
+  const items = data.meals[mid].items || [];
+  const meal = MEALS.find(m => m.id === mid);
+  const suggest = meal && meal.id === 'bf' ? 'idli, dosai, chutney, kanji'
+                : meal && meal.id === 'ln' ? 'rice, moong dal, pumpkin, carrot'
+                : 'kanji, idiyappam, bottle gourd';
+  // Render chips from food library
+  renderFoodChips(mid);
+  box.innerHTML = '';
+  items.forEach((it, i) => {
+    if (!it.unit) it.unit = 'g';
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <div class="item-name-row">
+        <input class="name" type="text" placeholder="✍️ What? e.g. ${suggest}" value="${(it.name||'').replace(/"/g,'&quot;')}">
+        <button class="rm" aria-label="remove" title="Remove this item">×</button>
+      </div>
+      <div class="item-qty-row">
+        <input class="wg" type="number" inputmode="decimal" step="any" placeholder="how much?" min="0" value="${it.weightG!=null?it.weightG:''}">
+        <select class="wu">
+          ${UNITS.map(u => `<option value="${u}"${u===it.unit?' selected':''}>${u}</option>`).join('')}
+        </select>
+      </div>
+    `;
+    const nameInp = row.querySelector('input.name');
+    const wgInp = row.querySelector('input.wg');
+    const unitSel = row.querySelector('select.wu');
+    const rmBtn = row.querySelector('button.rm');
+    nameInp.oninput = () => { items[i].name = nameInp.value; saveDay(); updateMealHeader(mid); };
+    wgInp.oninput = () => { items[i].weightG = wgInp.value ? Number(wgInp.value) : ''; saveDay(); updateMealHeader(mid); };
+    unitSel.onchange = () => { items[i].unit = unitSel.value; saveDay(); updateMealHeader(mid); };
+    rmBtn.onclick = () => { items.splice(i,1); saveDay(); renderMeals(); };
+    box.appendChild(row);
+  });
+}
+
+function renderFoodChips(mid) {
+  const el = document.getElementById('chips_' + mid);
+  if (!el) return;
+  const lib = (meta.foodLibrary || []).filter(f => f.name && f.name.trim());
+  if (!lib.length) { el.innerHTML = ''; return; }
+  el.innerHTML = lib.map(f => `<span class="chip add" data-food='${JSON.stringify(f).replace(/'/g,"&apos;")}'>+ ${escapeHtml(f.name)}${f.qty ? ` <small style="color:var(--muted);font-weight:400">${f.qty} ${f.unit||'g'}</small>` : ''}</span>`).join('');
+  el.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    try {
+      const f = JSON.parse(c.dataset.food.replace(/&apos;/g,"'"));
+      data.meals[mid].items.push({ name: f.name, weightG: f.qty || '', unit: f.unit || 'g' });
+      saveDay();
+      renderMeals();
+    } catch(e){}
+  });
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+
+function updateMealHeader(mid) {
+  const m = data.meals[mid] || {};
+  const items = (m.items||[]).filter(x => x.name || x.weightG);
+  const totalsStr = mealTotalsByUnit(items);
+  const timeEl = document.querySelector(`#mealsContainer .meal:nth-of-type(${MEALS.findIndex(x => x.id === mid)+1}) .mtime`);
+  if (timeEl) timeEl.textContent = `${m.time ? '⏰ '+fmtTime(m.time) : 'not logged yet'}${totalsStr ? ' · '+totalsStr : ''}`;
+  const countEl = document.querySelector(`#items_${mid}`).parentElement.querySelector('.items-head span:last-child');
+  if (countEl) countEl.textContent = `${items.length} item${items.length===1?'':'s'}`;
+}
+
+function itemQtyStr(it) {
+  if (!it.weightG && it.weightG !== 0) return '';
+  return (it.weightG) + ' ' + (it.unit || 'g');
+}
+function mealTotalsByUnit(items) {
+  const totals = {};
+  items.forEach(it => {
+    if (!it.weightG) return;
+    const u = it.unit || 'g';
+    totals[u] = (totals[u] || 0) + Number(it.weightG);
+  });
+  return Object.entries(totals).map(([u,v]) => v+' '+u).join(' + ');
+}
+
+async function sharePerAction(mealId, kind) {
+  const meal = MEALS.find(m => m.id === mealId);
+  const m = data.meals[mealId] || {};
+  let text = '';
+  const files = [];
+  if (kind === 'breath') {
+    text = `🫁 *Pre-${meal.title} breathing done*  ·  Day ${DAY_NUMBER()}\n⏰ ${fmtTime(m.breathed)}\n— ${PATIENT()}`;
+  } else if (kind === 'walk') {
+    text = `🚶 *Post-${meal.title} walk done*  ·  Day ${DAY_NUMBER()}\n⏰ ${fmtTime(walkedAt(m.walked))} · ${walkedLabel(m.walked) || (WALK_MINUTES()+' min')}\n— ${PATIENT()}`;
+  } else if (kind === 'meal') {
+    const items = (m.items||[]).filter(x => x.name || x.weightG);
+    const totalsStr = mealTotalsByUnit(items);
+    text  = `🍽 *${meal.title}*  ·  Day ${DAY_NUMBER()}\n`;
+    text += `📅 ${fmtDate(data.date)}\n`;
+    text += `⏰ ${m.time ? fmtTime(m.time) : fmtTime(Date.now())}\n`;
+    if (items.length) {
+      text += `\n*What I ate:*\n` + items.map(it => `• ${it.name || '—'}${it.weightG ? ' · '+it.weightG+' '+(it.unit||'g') : ''}`).join('\n');
+      if (totalsStr) text += `\n_Total: ${totalsStr}_`;
+    }
+    if (m.notes) text += `\n\n_Notes: ${m.notes}_`;
+    text += `\n\n— ${PATIENT()}`;
+    if (m.photoId) {
+      const blob = await getPhoto(m.photoId);
+      if (blob) {
+        try { files.push(new File([blob], `${data.date}-${mealId}.jpg`, {type: blob.type || 'image/jpeg'})); } catch(e){}
+      }
+    }
+  }
+  shareWA(text, files);
+}
+
+function renderSupplements() {
+  const el = document.getElementById('supGrid');
+  el.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'sup-row head';
+  head.innerHTML = `<div class="cell">Supplement</div><div class="cell" style="justify-content:center">Morning</div><div class="cell" style="justify-content:center">Afternoon</div><div class="cell" style="justify-content:center">Night</div>`;
+  el.appendChild(head);
+
+  let totalReq = 0, totalDone = 0;
+  SUPPLEMENTS.forEach(sup => {
+    const row = document.createElement('div');
+    row.className = 'sup-row';
+    row.innerHTML = `<div class="cell name"><div>${sup.name}<small>${sup.sub}</small></div></div>`;
+    el.appendChild(row);
+    ['bf','ln','dn'].forEach((slot, idx) => {
+      const required = sup.slots[idx] === 1;
+      const key = sup.id + '_' + slot;
+      const state = data.supplements[key] || {done:false, at:0};
+      const cell = document.createElement('div');
+      cell.className = 'cell box' + (required ? '' : ' na');
+      if (!required) {
+        cell.innerHTML = '<span style="color:var(--muted);font-size:14px">—</span>';
+      } else {
+        totalReq++;
+        if (state.done) totalDone++;
+        cell.innerHTML = `
+          <input type="checkbox" ${state.done ? 'checked' : ''}>
+          <span class="time">${state.done ? fmtTime(state.at) : '✗'}</span>
+          <button class="share-btn" ${state.done ? '' : 'disabled'} style="width:22px;height:22px;font-size:11px">💬</button>
+        `;
+        const [cb, timeSpan, shareB] = cell.children;
+        cell.onclick = (e) => {
+          if (e.target === shareB || shareB.contains(e.target)) {
+            e.stopPropagation();
+            const name = sup.name;
+            const slotName = {bf:'Morning', ln:'Afternoon', dn:'Night'}[slot];
+            const text = `💊 *${name}* · ${slotName}  ·  Day ${DAY_NUMBER()}\n⏰ ${fmtTime(state.at)}\n— ${PATIENT()}`;
+            shareWA(text);
+            return;
+          }
+          if (e.target.tagName !== 'INPUT') cb.checked = !cb.checked;
+          const nowChecked = cb.checked;
+          data.supplements[key] = {done: nowChecked, at: nowChecked ? Date.now() : 0};
+          saveDay();
+          renderSupplements();
+        };
+      }
+      row.appendChild(cell);
+    });
+  });
+  document.getElementById('supSummary').textContent = `${totalDone}/${totalReq} taken`;
+}
+
+let lastWaterAdd = 0;
+const WATER_TARGET_ML = 3000;
+const WATER_QUICK_AMOUNTS = [100, 150, 200, 250, 300, 500, 750, 1000];
+
+function waterMl() {
+  if (typeof data.waterMl === 'number') return data.waterMl;
+  // Migrate from old glasses (300 ml each)
+  if (typeof data.water === 'number' && data.water > 0) {
+    data.waterMl = data.water * 300;
+    return data.waterMl;
+  }
+  return 0;
+}
+function setWaterMl(ml) {
+  data.waterMl = Math.max(0, Math.round(ml));
+  data.water = Math.round(data.waterMl / 300); // keep legacy field in sync
+  saveDay();
+  renderWater();
+}
+
+function renderWater() {
+  const ml = waterMl();
+  const litres = (ml/1000).toFixed(2).replace(/\.?0+$/,'');
+  document.getElementById('waterNum').textContent = ml < 1000 ? ml : litres;
+  document.getElementById('waterUnit').textContent = ml < 1000 ? ' ml' : ' L';
+  document.getElementById('waterUnit').nextElementSibling.textContent = ' of 3 L';
+  const pct = Math.min(100, (ml / WATER_TARGET_ML) * 100);
+  const fill = document.getElementById('waterFill');
+  fill.style.width = pct + '%';
+  fill.classList.toggle('full', ml >= WATER_TARGET_ML);
+
+  const info = document.getElementById('waterInfo');
+  const remainMl = Math.max(0, WATER_TARGET_ML - ml);
+  info.textContent = ml >= WATER_TARGET_ML
+    ? `✅ Target reached (${ml} ml)`
+    : `${remainMl} ml to go · target 2.5–3 L`;
+
+  // Quick-add buttons
+  const q = document.getElementById('waterQuick');
+  q.innerHTML = '';
+  q.className = 'water-quick w5';
+  // Use 4 primary + "Full glass 300" set first; keep manageable
+  const primary = [150, 200, 250, 300, 500];
+  primary.forEach(amt => {
+    const b = document.createElement('button');
+    b.textContent = '+' + amt;
+    b.onclick = () => addWater(amt);
+    q.appendChild(b);
+  });
+
+  document.getElementById('waterUndo').disabled = !lastWaterAdd;
+  document.getElementById('waterUndo').onclick = () => {
+    if (!lastWaterAdd) return;
+    setWaterMl(waterMl() - lastWaterAdd);
+    lastWaterAdd = 0;
+  };
+  document.getElementById('waterReset').onclick = () => {
+    if (!confirm('Reset today\'s water to 0 ml?')) return;
+    lastWaterAdd = 0;
+    setWaterMl(0);
+  };
+  document.getElementById('waterCustomBtn').onclick = () => {
+    const inp = document.getElementById('waterCustom');
+    const v = Number(inp.value);
+    if (!v || v <= 0) { inp.focus(); return; }
+    addWater(v);
+    inp.value = '';
+  };
+  document.getElementById('waterCustom').onkeydown = (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('waterCustomBtn').click(); }
+  };
+}
+
+function addWater(ml) {
+  lastWaterAdd = ml;
+  setWaterMl(waterMl() + ml);
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+
+function renderPPI() {
+  const el = document.getElementById('ppiList');
+  el.innerHTML = '';
+  (data.ppi || []).forEach((t,i) => {
+    const pill = document.createElement('span');
+    pill.className = 'ppi-pill';
+    pill.innerHTML = `💊 ${fmtTime(t)} <button class="x" aria-label="remove">×</button>`;
+    pill.querySelector('.x').onclick = () => { data.ppi.splice(i,1); saveDay(); renderPPI(); };
+    el.appendChild(pill);
+
+    const sh = document.createElement('button');
+    sh.className = 'share-btn';
+    sh.style.width = '26px'; sh.style.height = '26px'; sh.style.fontSize = '12px';
+    sh.textContent = '💬';
+    sh.onclick = () => shareWA(`💊 *PPI dose taken*  ·  Day ${DAY_NUMBER()}\n⏰ ${fmtTime(t)}\n— ${PATIENT()}`);
+    el.appendChild(sh);
+  });
+  const addB = document.createElement('button');
+  addB.className = 'ppi-add';
+  addB.textContent = '+ Add dose now';
+  addB.onclick = () => {
+    const t = nowHM();
+    data.ppi.push(t);
+    data.ppi.sort();
+    saveDay();
+    renderPPI();
+    toast('PPI dose logged', {label:'Share', onClick:() => shareWA(`💊 *PPI dose taken*  ·  Day ${DAY_NUMBER()}\n⏰ ${fmtTime(t)}\n— ${PATIENT()}`)});
+  };
+  el.appendChild(addB);
+}
+
+function renderWeight() {
+  const inp = document.getElementById('weightInput');
+  inp.value = data.weight;
+  inp.oninput = () => { data.weight = inp.value; saveDay(); updateWeightNote(); };
+  updateWeightNote();
+}
+function updateWeightNote() {
+  const n = document.getElementById('weightNote');
+  const dow = new Date(currentDate + 'T00:00:00').getDay();
+  if (dow === 1) n.textContent = 'Monday — weigh-in day.';
+  else n.textContent = '';
+}
+
+function renderScales() {
+  document.querySelectorAll('.scale[data-scale]').forEach(sc => {
+    const key = sc.dataset.scale;
+    sc.innerHTML = '';
+    for (let i = 0; i <= 10; i++) {
+      const b = document.createElement('button');
+      b.textContent = i;
+      if (data.scores[key] === i) b.className = 'sel';
+      b.onclick = () => { data.scores[key] = (data.scores[key] === i) ? undefined : i; saveDay(); renderScales(); };
+      sc.appendChild(b);
+    }
+  });
+}
+
+function renderMisc() {
+  const bind = (id, prop) => {
+    const el = document.getElementById(id);
+    el.value = data[prop] ?? '';
+    el.oninput = () => { data[prop] = el.value; saveDay(); };
+    el.onchange = el.oninput;
+  };
+  bind('vomitInput','vomit');
+  bind('vomitNotes','vomitNotes');
+  bind('bristol','bristol');
+  bind('stoolCount','stoolCount');
+  bind('bedtime','bedtime');
+  bind('notes','notes');
+  bind('wokeAcid','wokeAcid');
+  bind('wokeTime','wokeTime');
+}
+
+// ---------- DATE NAV ----------
+document.getElementById('dateInput').onchange = e => switchDay(e.target.value);
+document.getElementById('prevDay').onclick = () => shiftDay(-1);
+document.getElementById('nextDay').onclick = () => shiftDay(1);
+function shiftDay(delta) {
+  const d = new Date(currentDate + 'T12:00:00');
+  d.setDate(d.getDate() + delta);
+  switchDay(toISO(d));
+}
+function switchDay(iso) {
+  currentDate = iso;
+  data = loadDay(iso);
+  renderAll();
+}
+
+// ---------- BREATHING ----------
+let breathTimer = null, breathCycles = 0, breathPhase = 0, breathMealId = null, breathRingTimer = null;
+const BREATH_PATTERNS = {
+  '446':  { label:'4-4-6 Calm',  seq:[{name:'Breathe in',ms:4000,cls:'inhale',text:'IN'},{name:'Hold',ms:4000,cls:'hold',text:'HOLD'},{name:'Breathe out',ms:6000,cls:'exhale',text:'OUT'}] },
+  '478':  { label:'4-7-8 Sleep', seq:[{name:'Breathe in',ms:4000,cls:'inhale',text:'IN'},{name:'Hold',ms:7000,cls:'hold',text:'HOLD'},{name:'Breathe out',ms:8000,cls:'exhale',text:'OUT'}] },
+  '4444': { label:'Box 4-4-4-4', seq:[{name:'Breathe in',ms:4000,cls:'inhale',text:'IN'},{name:'Hold full',ms:4000,cls:'hold',text:'HOLD'},{name:'Breathe out',ms:4000,cls:'exhale',text:'OUT'},{name:'Hold empty',ms:4000,cls:'',text:'HOLD'}] },
+  '606':  { label:'Coherent 6-6',seq:[{name:'Breathe in',ms:6000,cls:'inhale',text:'IN'},{name:'Breathe out',ms:6000,cls:'exhale',text:'OUT'}] },
+};
+let breathPattern = '446';
+function BREATH_SEQ() { return BREATH_PATTERNS[breathPattern].seq; }
+function BREATH_TOTAL_MS() { return BREATH_MINUTES() * 60 * 1000; }
+let breathStartTs = 0;
+
+document.querySelectorAll('#breathPatterns button').forEach(b => b.onclick = () => {
+  if (breathTimer) return; // can't change mid-cycle
+  breathPattern = b.dataset.p;
+  document.querySelectorAll('#breathPatterns button').forEach(x => x.classList.toggle('sel', x.dataset.p === breathPattern));
+  document.getElementById('breathSub').textContent = BREATH_PATTERNS[breathPattern].label + ' · belly, not chest';
+});
+
+function openBreath(mealId) {
+  breathMealId = mealId;
+  document.getElementById('breathModal').classList.add('open');
+  breathCycles = 0;
+  updateBreathUI('Ready','','');
+}
+function updateBreathUI(label, cls, phaseText) {
+  const c = document.getElementById('breathCircle');
+  c.className = 'breath-orb ' + (cls||'');
+  c.textContent = label;
+  document.getElementById('breathPhase').textContent = phaseText || 'Ready';
+  const remainMs = Math.max(0, BREATH_TOTAL_MS() - (Date.now() - breathStartTs));
+  const sec = Math.ceil(remainMs/1000);
+  const mm = Math.floor(sec/60), ss = sec%60;
+  document.getElementById('breathCount').textContent = breathStartTs
+    ? `${mm}:${String(ss).padStart(2,'0')} left · ${breathCycles} cycles · ${BREATH_PATTERNS[breathPattern].label}`
+    : `${BREATH_MINUTES()} min · ${BREATH_PATTERNS[breathPattern].label}`;
+}
+function triggerBreathRing(idx) {
+  const rings = document.querySelectorAll('.breath-ring');
+  rings.forEach(r => r.classList.remove('active'));
+  const ring = rings[idx % rings.length];
+  if (ring) {
+    void ring.offsetWidth; // reflow
+    ring.classList.add('active');
+  }
+}
+document.getElementById('breathStart').onclick = () => {
+  if (breathTimer) return;
+  breathStartTs = Date.now();
+  breathPhase = 0; breathCycles = 0;
+  runBreath();
+};
+function runBreath() {
+  if (Date.now() - breathStartTs >= BREATH_TOTAL_MS()) { finishBreath(); return; }
+  const seq = BREATH_SEQ();
+  const step = seq[breathPhase];
+  updateBreathUI(step.text, step.cls, step.name);
+  if (step.cls === 'inhale' && navigator.vibrate) navigator.vibrate(60);
+  if (step.cls === 'inhale') triggerBreathRing(breathPhase);
+  breathTimer = setTimeout(() => {
+    breathPhase++;
+    if (breathPhase >= seq.length) { breathPhase = 0; breathCycles++; if (navigator.vibrate) navigator.vibrate([30, 40, 30]); }
+    runBreath();
+  }, step.ms);
+}
+function finishBreath() {
+  clearTimeout(breathTimer); breathTimer = null;
+  if (breathMealId) {
+    data.meals[breathMealId].breathed = Date.now();
+    if (!data.meals[breathMealId].time) data.meals[breathMealId].time = nowHM();
+    saveDay();
+  }
+  updateBreathUI('✓', '', 'Done · well done');
+  if (navigator.vibrate) navigator.vibrate([120,80,120]);
+  setTimeout(() => {
+    document.getElementById('breathModal').classList.remove('open');
+    renderMeals();
+    const meal = MEALS.find(m => m.id === breathMealId);
+    toast(`🫁 ${meal.title} breathing done`, {label:'Share', onClick:() => sharePerAction(breathMealId, 'breath')});
+  }, 900);
+}
+document.getElementById('breathCancel').onclick = () => {
+  clearTimeout(breathTimer); breathTimer = null; breathStartTs = 0;
+  document.getElementById('breathModal').classList.remove('open');
+};
+
+// ---------- WALK ----------
+// ---------- STOPWATCH (generic timer for items like sunlight) ----------
+let swTimer = null, swStartTs = 0, swTargetMs = 15*60*1000, swBucket = null, swItemId = null, swItems = null, swGroupLabel = '';
+const SW_CIRC = 2 * Math.PI * 80;
+
+function openStopwatch(bucketKey, itemId, groupLabel, items) {
+  swBucket = bucketKey; swItemId = itemId; swItems = items; swGroupLabel = groupLabel;
+  swStartTs = 0;
+  swTargetMs = 15 * 60 * 1000; // 15 min default for a visual target ring
+  const it = items.find(x => x.id === itemId);
+  document.getElementById('swTitle').textContent = (it && it.label) ? `☀️ ${it.label} stopwatch` : '⏱ Stopwatch';
+  document.getElementById('swSub').textContent = `Target ${it && it.suggestMinutes ? it.suggestMinutes : 10}+ min. Tap Start when you begin, Stop when done.`;
+  const btn = document.getElementById('swStart');
+  btn.textContent = '▶ Start';
+  btn.style.background = 'var(--accent)';
+  document.getElementById('swCancel').textContent = 'Discard';
+  updateSwUI(0);
+  document.getElementById('stopwatchModal').classList.add('open');
+}
+function updateSwUI(elapsedMs) {
+  const sec = Math.floor(elapsedMs/1000);
+  const mm = Math.floor(sec/60), ss = sec%60;
+  const label = swStartTs ? 'running' : 'elapsed';
+  document.getElementById('swTime').innerHTML = `${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}<small>${label}</small>`;
+  const pct = Math.min(1, elapsedMs / swTargetMs);
+  document.getElementById('swProg').setAttribute('stroke-dashoffset', String(SW_CIRC * (1 - pct)));
+}
+document.getElementById('swStart').onclick = () => {
+  if (swTimer) {
+    stopStopwatch();
+    return;
+  }
+  swStartTs = Date.now();
+  const btn = document.getElementById('swStart');
+  btn.textContent = '⏹ Stop & save';
+  btn.style.background = 'var(--warn)';
+  document.getElementById('swCancel').textContent = 'Discard';
+  tickSw();
+};
+function tickSw() {
+  const elapsed = Date.now() - swStartTs;
+  updateSwUI(elapsed);
+  swTimer = setTimeout(tickSw, 500);
+}
+function stopStopwatch() {
+  const elapsed = Date.now() - swStartTs;
+  clearTimeout(swTimer); swTimer = null;
+  const minutes = Math.max(1, Math.round(elapsed / 60000));
+  if (swBucket && swItemId) {
+    const bucket = data[swBucket] = data[swBucket] || {};
+    const was = bucket[swItemId] || {};
+    bucket[swItemId] = Object.assign({}, was, { done:true, at: Date.now(), minutes });
+    saveDay();
+  }
+  if (navigator.vibrate) navigator.vibrate([150,80,150]);
+  document.getElementById('swTime').innerHTML = `✓ ${minutes} min<small>saved</small>`;
+  setTimeout(() => {
+    closeSwModal();
+    renderAll();
+    const it = swItems && swItems.find(x => x.id === swItemId);
+    toast(`☀️ ${it ? it.label : 'Sunlight'} · ${minutes} min saved`, {label:'Share', onClick: () => {
+      // Trigger the ilist share button for this item
+      const btn = document.querySelector(`[data-ilist-share="${swItemId}"]`);
+      if (btn) btn.click();
+    }});
+  }, 1200);
+}
+function closeSwModal() {
+  clearTimeout(swTimer); swTimer = null; swStartTs = 0;
+  document.getElementById('stopwatchModal').classList.remove('open');
+  document.getElementById('swStart').style.background = 'var(--accent)';
+}
+document.getElementById('swCancel').onclick = closeSwModal;
+
+let walkTimer = null, walkEndTs = 0, walkStartTs = 0, walkMealId = null, walkChosenMin = 10;
+function WALK_MS() { return walkChosenMin * 60 * 1000; }
+const WALK_CIRC = 2 * Math.PI * 80;
+// Gentle walk assumptions (170 cm, 84 kg at ~5 km/h = 83 m/min, ~105 steps/min, ~4.0 kcal/min)
+const WALK_MPM = 83, WALK_SPM = 105, WALK_KPM = 4.0;
+
+document.querySelectorAll('#walkDurPick button').forEach(b => b.onclick = () => {
+  if (walkTimer) return;
+  walkChosenMin = Number(b.dataset.d) || 10;
+  document.querySelectorAll('#walkDurPick button').forEach(x => x.classList.toggle('sel', Number(x.dataset.d) === walkChosenMin));
+  updateWalkUI(WALK_MS());
+  updateWalkStats(0);
+});
+
+function openWalk(mealId) {
+  walkMealId = mealId;
+  walkStartTs = 0; walkEndTs = 0;
+  walkChosenMin = WALK_MINUTES();
+  document.querySelectorAll('#walkDurPick button').forEach(x => x.classList.toggle('sel', Number(x.dataset.d) === walkChosenMin));
+  // If the setting is not one of the preset buttons, add a highlight to closest
+  if (!document.querySelector('#walkDurPick button.sel')) {
+    const closest = [...document.querySelectorAll('#walkDurPick button')].reduce((p, c) => Math.abs(Number(c.dataset.d) - walkChosenMin) < Math.abs(Number(p.dataset.d) - walkChosenMin) ? c : p);
+    closest.classList.add('sel');
+    walkChosenMin = Number(closest.dataset.d);
+  }
+  document.getElementById('walkModal').classList.add('open');
+  updateWalkUI(WALK_MS());
+  updateWalkStats(0);
+  const startBtn = document.getElementById('walkStart');
+  startBtn.textContent = '▶ Start';
+  startBtn.style.background = '';
+  document.getElementById('walkCancel').textContent = 'Close';
+}
+function updateWalkUI(remainMs) {
+  const sec = Math.max(0, Math.ceil(remainMs/1000));
+  const mm = Math.floor(sec/60), ss = sec%60;
+  const label = walkStartTs ? 'remaining' : 'target';
+  document.getElementById('walkTime').innerHTML = `${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}<small>${label}</small>`;
+  const pct = remainMs / WALK_MS();
+  document.getElementById('walkProg').setAttribute('stroke-dashoffset', String(WALK_CIRC * pct));
+}
+function updateWalkStats(elapsedMs) {
+  const elapsedMin = elapsedMs / 60000;
+  document.getElementById('walkDist').textContent = Math.round(elapsedMin * WALK_MPM);
+  document.getElementById('walkSteps').textContent = Math.round(elapsedMin * WALK_SPM);
+  document.getElementById('walkKcal').textContent = Math.round(elapsedMin * WALK_KPM);
+}
+document.getElementById('walkStart').onclick = () => {
+  if (walkTimer) {
+    stopWalkEarly();
+    return;
+  }
+  walkStartTs = Date.now();
+  walkEndTs = walkStartTs + WALK_MS();
+  document.getElementById('walkStart').textContent = '⏹ Stop & save';
+  document.getElementById('walkStart').style.background = 'var(--warn)';
+  document.getElementById('walkCancel').textContent = 'Discard';
+  tickWalk();
+};
+function stopWalkEarly() {
+  const elapsedMs = Date.now() - walkStartTs;
+  clearTimeout(walkTimer); walkTimer = null;
+  const minutes = Math.max(1, Math.round(elapsedMs / 60000));
+  if (walkMealId) {
+    data.meals[walkMealId].walked = { at: Date.now(), minutes, partial: minutes < walkChosenMin };
+    saveDay();
+  }
+  if (navigator.vibrate) navigator.vibrate([150,80,150]);
+  closeWalkModal();
+  renderMeals();
+  const meal = MEALS.find(m => m.id === walkMealId);
+  toast(`🚶 ${meal.title} walk · ${minutes} min saved`, {label:'Share', onClick:() => sharePerAction(walkMealId, 'walk')});
+}
+function tickWalk() {
+  const rem = walkEndTs - Date.now();
+  const elapsed = Date.now() - walkStartTs;
+  updateWalkStats(elapsed);
+  if (rem <= 0) {
+    updateWalkUI(0);
+    clearTimeout(walkTimer); walkTimer = null;
+    if (walkMealId) { data.meals[walkMealId].walked = { at: Date.now(), minutes: walkChosenMin, partial:false }; saveDay(); }
+    if (navigator.vibrate) navigator.vibrate([200,100,200,100,200]);
+    document.getElementById('walkTime').innerHTML = '✓<small>complete</small>';
+    setTimeout(() => {
+      closeWalkModal();
+      renderMeals();
+      const meal = MEALS.find(m => m.id === walkMealId);
+      toast(`🚶 ${meal.title} walk done · ${walkChosenMin} min`, {label:'Share', onClick:() => sharePerAction(walkMealId, 'walk')});
+    }, 1200);
+    return;
+  }
+  updateWalkUI(rem);
+  walkTimer = setTimeout(tickWalk, 500);
+}
+function closeWalkModal() {
+  clearTimeout(walkTimer); walkTimer = null; walkEndTs = 0; walkStartTs = 0;
+  document.getElementById('walkModal').classList.remove('open');
+  document.getElementById('walkStart').style.background = '';
+}
+document.getElementById('walkCancel').onclick = () => {
+  closeWalkModal();
+};
+
+// ---------- FULL REPORT ----------
+document.getElementById('reportBtn').onclick = buildFullReport;
+
+async function buildFullReport() {
+  const d = data;
+  const day = DAY_NUMBER(d.date);
+  const p1 = PHASE1_DAYS();
+  const phase = day < 1 ? `Pre-start` : (day <= p1 ? `Phase 1 · Day ${day}/${p1}` : `Day ${day}`);
+
+  const lines = [];
+  const sep = '━━━━━━━━━━━━━━━';
+  lines.push(`🌿 *GUT REBOOT · DAILY LOG*`);
+  lines.push(`👤 ${PATIENT()}  ·  📅 ${fmtDate(d.date)}`);
+  lines.push(`🏷 ${phase}`);
+  lines.push(sep);
+
+  // Morning
+  const mDone = MORNING_ITEMS.filter(x => (d.morning[x.id]||{}).done).length;
+  lines.push(`🌅 *MORNING*  ·  ${mDone}/${MORNING_ITEMS.length} done`);
+  MORNING_ITEMS.forEach(it => {
+    const s = d.morning[it.id] || {};
+    const mark = s.done ? `✅ ${fmtTime(s.at)}` : '✗ pending';
+    const minExtra = (it.hasMinutes && s.minutes) ? ' · '+s.minutes+' min' : '';
+    lines.push(`${mark}  ${it.label.length>36 ? it.label.slice(0,36)+'…' : it.label}${minExtra}`);
+  });
+  lines.push(sep);
+
+  // Fruits
+  const fDone = FRUITS.filter(x => ((d.fruits||{})[x.id]||{}).done).length;
+  lines.push(`🍎 *FRUITS*  ·  ${fDone}/3`);
+  FRUITS.forEach(it => {
+    const s = (d.fruits||{})[it.id] || {};
+    const mark = s.done ? `✅ ${fmtTime(s.at)}` : '✗ pending';
+    const detail = s.done ? ` · ${s.name || it.defaultName || '—'}${s.weightG ? ' · '+s.weightG+' g' : ''}` : '';
+    lines.push(`${mark}  ${it.label}${detail}`);
+  });
+  lines.push(sep);
+
+  // Nuts/seeds
+  const nDone = NUTS.filter(x => ((d.nuts||{})[x.id]||{}).done).length;
+  lines.push(`🥜 *NUTS / SEEDS*  ·  ${nDone}/3`);
+  NUTS.forEach(it => {
+    const s = (d.nuts||{})[it.id] || {};
+    const mark = s.done ? `✅ ${fmtTime(s.at)}` : '✗ pending';
+    const detail = s.done ? ` · ${s.name || it.defaultName || '—'}${s.weightG ? ' · '+s.weightG+' g' : ''}` : '';
+    lines.push(`${mark}  ${it.label}${detail}`);
+  });
+  lines.push(sep);
+
+  // Meals
+  lines.push(`🍽 *MEALS*`);
+  MEALS.forEach(meal => {
+    const m = d.meals[meal.id] || {};
+    const items = (m.items||[]).filter(it => it.name || it.weightG);
+    const totalsStr = mealTotalsByUnit(items);
+    lines.push(``);
+    lines.push(`*${meal.title}*  ${m.time ? '⏰ '+fmtTime(m.time) : ''}${totalsStr? ' · '+totalsStr:''}`);
+    lines.push(`${m.breathed ? '✅ '+fmtTime(m.breathed) : '✗'} Pre-breathing`);
+    lines.push(`${m.photoId ? '📷 photo saved' : '✗ no photo'}`);
+    if (items.length) items.forEach(it => lines.push(`   • ${it.name || '—'}${it.weightG ? ' · '+it.weightG+' '+(it.unit||'g') : ''}`));
+    else lines.push(`   (no items logged)`);
+    if (m.notes) lines.push(`   _${m.notes.replace(/\n/g,' ')}_`);
+    lines.push(`${m.walked ? '✅ '+fmtTime(walkedAt(m.walked))+' · '+walkedLabel(m.walked) : '✗'} Post-walk`);
+  });
+  lines.push(sep);
+
+  // Water + PPI + Weight
+  const wml = (typeof d.waterMl === 'number') ? d.waterMl : (d.water || 0) * 300;
+  lines.push(`💧 *WATER*  ${wml} ml  ·  ${(wml/1000).toFixed(2).replace(/\.?0+$/,'')} L ${wml >= 2500 ? '✅' : '/ 3 L'}`);
+  if ((d.ppi||[]).length) lines.push(`💊 *PPI*  ${d.ppi.map(fmtTime).join(' · ')}`);
+  else lines.push(`💊 *PPI*  none today`);
+  if (d.weight) lines.push(`⚖️ *WEIGHT*  ${d.weight} kg`);
+  lines.push(sep);
+
+  // Supplements
+  lines.push(`💊 *SUPPLEMENTS*`);
+  SUPPLEMENTS.forEach(sup => {
+    const marks = ['bf','ln','dn'].map((s,i) => {
+      if (!sup.slots[i]) return '—';
+      const st = d.supplements[sup.id+'_'+s];
+      return (st && st.done) ? '✅'+fmtTime(st.at).replace(/ (AM|PM)/,'') : '✗';
+    }).join('  ');
+    lines.push(`${sup.name.padEnd(16,' ')} ${marks}`);
+  });
+  lines.push(sep);
+
+  // Symptoms
+  lines.push(`📊 *SYMPTOMS* /10 (baseline → today)`);
+  const S = d.scores || {};
+  const sItems = [
+    ['Reflux (9)','reflux'],['Burning (8)','burning'],['Pain (9)','pain'],
+    ['Bloating (7)','bloating'],['Nausea (6)','nausea'],['Swallow (7)','swallow'],
+    ['Urgency (7)','urgency'],['Stress (7)','stress'],['AM energy','energy'],
+  ];
+  sItems.forEach(([lab,k]) => { if (S[k] !== undefined) lines.push(`• ${lab}: *${S[k]}*`); });
+  if (d.bristol) lines.push(`• Stool: Bristol *${d.bristol}*${d.stoolCount? ' · '+d.stoolCount+'×':''}`);
+  if (+d.vomit > 0) lines.push(`• Vomiting: ${d.vomit}× ${d.vomitNotes? '('+d.vomitNotes+')':''}`);
+  lines.push(sep);
+
+  // Night
+  const nightLines = [];
+  if (d.wokeAcid) nightLines.push(`🌙 Last night: ${d.wokeAcid}${d.wokeTime? ' at '+fmtTime(d.wokeTime):''}`);
+  if (d.bedtime) nightLines.push(`😴 Bedtime: ${fmtTime(d.bedtime)}`);
+  if (nightLines.length) { lines.push(...nightLines); lines.push(sep); }
+
+  if (d.notes) { lines.push(`📝 *NOTES*`); lines.push(d.notes); lines.push(sep); }
+
+  lines.push(`— ${PATIENT()}`);
+
+  const text = lines.join('\n');
+
+  // Photos preview
+  const strip = document.getElementById('rptPhotos');
+  strip.innerHTML = '';
+  const photoFiles = [];
+  for (const meal of MEALS) {
+    const m = d.meals[meal.id] || {};
+    if (!m.photoId) continue;
+    const blob = await getPhoto(m.photoId);
+    if (!blob) continue;
+    const url = URL.createObjectURL(blob);
+    const img = document.createElement('img');
+    img.src = url; img.alt = meal.title;
+    strip.appendChild(img);
+    try { photoFiles.push(new File([blob], `${d.date}-${meal.id}.jpg`, {type: blob.type || 'image/jpeg'})); } catch(e){}
+  }
+
+  document.getElementById('rptText').value = text;
+  document.getElementById('reportTitle').textContent = `Full day report · ${fmtDate(d.date)}`;
+  document.getElementById('reportModal').classList.add('open');
+
+  document.getElementById('rptCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(text); document.getElementById('rptCopy').textContent = '✓ Copied'; setTimeout(()=>document.getElementById('rptCopy').textContent='Copy',1500); }
+    catch(e) { document.getElementById('rptText').select(); document.execCommand('copy'); }
+  };
+  document.getElementById('rptShare').onclick = () => shareWA(text, photoFiles);
+}
+document.getElementById('rptClose').onclick = () => document.getElementById('reportModal').classList.remove('open');
+
+// ---------- QUICK UPDATE (multi-select) ----------
+document.getElementById('quickBtn').onclick = openQuickModal;
+document.getElementById('qCancel').onclick = () => document.getElementById('quickModal').classList.remove('open');
+
+function collectQuickEvents() {
+  const events = [];
+  const d = data;
+
+  // Morning
+  MORNING_ITEMS.forEach(it => {
+    const s = d.morning[it.id] || {};
+    if (!s.done) return;
+    const minExtra = (it.hasMinutes && s.minutes) ? ' · '+s.minutes+' min' : '';
+    events.push({
+      group: 'Morning', emoji: '🌅', text: it.label + minExtra, at: s.at || 0,
+      line: `🌅 ${it.label}${s.at ? ' · '+fmtTime(s.at) : ''}${minExtra}`
+    });
+  });
+  // Fruits
+  FRUITS.forEach(it => {
+    const s = (d.fruits||{})[it.id] || {};
+    if (!s.done) return;
+    const u = s.unit || it.defaultUnit || 'g';
+    const detail = (s.name || it.defaultName || '—') + (s.weightG ? ' · '+s.weightG+' '+u : '');
+    events.push({
+      group: 'Fruits', emoji: '🍎', text: `${it.label} — ${detail}`, at: s.at || 0,
+      line: `🍎 ${it.label} — ${detail}${s.at ? ' · '+fmtTime(s.at) : ''}`
+    });
+  });
+  // Nuts / seeds
+  NUTS.forEach(it => {
+    const s = (d.nuts||{})[it.id] || {};
+    if (!s.done) return;
+    const u = s.unit || it.defaultUnit || 'g';
+    const detail = (s.name || it.defaultName || '—') + (s.weightG ? ' · '+s.weightG+' '+u : '');
+    events.push({
+      group: 'Nuts/seeds', emoji: '🥜', text: `${it.label} — ${detail}`, at: s.at || 0,
+      line: `🥜 ${it.label} — ${detail}${s.at ? ' · '+fmtTime(s.at) : ''}`
+    });
+  });
+
+  // Meals: breathing / meal / walk
+  MEALS.forEach(meal => {
+    const m = d.meals[meal.id] || {};
+    if (m.breathed) {
+      events.push({
+        group: meal.title, emoji: '🫁', text: `Pre-${meal.title.toLowerCase()} breathing`, at: m.breathed,
+        line: `🫁 Pre-${meal.title.toLowerCase()} breathing · ${fmtTime(m.breathed)}`
+      });
+    }
+    if (m.photoId || (m.items||[]).length) {
+      const items = (m.items||[]).filter(x => x.name || x.weightG);
+      const totalsStr = mealTotalsByUnit(items);
+      const parts = [];
+      parts.push(`🍽 *${meal.title}* ${m.time ? '· '+fmtTime(m.time) : ''}${totalsStr? ' · '+totalsStr:''}`);
+      if (items.length) items.forEach(it => parts.push(`   • ${it.name || '—'}${it.weightG ? ' · '+it.weightG+' '+(it.unit||'g') : ''}`));
+      if (m.photoId) parts.push(`   📷 photo attached`);
+      if (m.notes) parts.push(`   _${m.notes}_`);
+      events.push({
+        group: meal.title, emoji: '🍽',
+        text: `${meal.title}${items.length ? ' · '+items.length+' items' : ''}${totalsStr? ' · '+totalsStr:''}`,
+        at: m.time ? Date.parse(data.date+'T'+m.time) : (m.photoAt||0),
+        line: parts.join('\n'),
+        photoId: m.photoId || null
+      });
+    }
+    if (m.walked) {
+      const wa = walkedAt(m.walked), wl = walkedLabel(m.walked);
+      events.push({
+        group: meal.title, emoji: '🚶', text: `Post-${meal.title.toLowerCase()} walk · ${wl}`, at: wa,
+        line: `🚶 Post-${meal.title.toLowerCase()} walk · ${fmtTime(wa)} · ${wl}`
+      });
+    }
+  });
+
+  // Supplements
+  SUPPLEMENTS.forEach(sup => {
+    ['bf','ln','dn'].forEach((slot, idx) => {
+      if (!sup.slots[idx]) return;
+      const st = d.supplements[sup.id+'_'+slot];
+      if (!st || !st.done) return;
+      const slotName = {bf:'morning', ln:'afternoon', dn:'night'}[slot];
+      events.push({
+        group: 'Supplements', emoji: '💊',
+        text: `${sup.name} · ${slotName}`,
+        at: st.at,
+        line: `💊 ${sup.name} (${slotName}) · ${fmtTime(st.at)}`
+      });
+    });
+  });
+
+  // PPI
+  (d.ppi||[]).forEach(t => {
+    const at = Date.parse(data.date+'T'+t);
+    events.push({
+      group: 'PPI', emoji: '💊',
+      text: `PPI dose · ${fmtTime(t)}`,
+      at,
+      line: `💊 PPI dose · ${fmtTime(t)}`
+    });
+  });
+
+  // Water (if any)
+  const wmlEv = (typeof d.waterMl === 'number') ? d.waterMl : (d.water || 0) * 300;
+  if (wmlEv > 0) {
+    const wL = (wmlEv/1000).toFixed(2).replace(/\.?0+$/,'');
+    events.push({
+      group: 'Hydration', emoji: '💧',
+      text: `${wmlEv} ml (${wL} L)`,
+      at: Date.now(),
+      line: `💧 Water: ${wmlEv} ml  ·  ${wL} L ${wmlEv >= 2500 ? '✅' : '/ 3 L'}`
+    });
+  }
+
+  // Weight (if entered)
+  if (d.weight) {
+    events.push({
+      group: 'Vitals', emoji: '⚖️',
+      text: `Weight ${d.weight} kg`,
+      at: Date.now(),
+      line: `⚖️ Weight: ${d.weight} kg`
+    });
+  }
+
+  // Symptom scores (if any entered)
+  const S = d.scores || {};
+  const scoreLabels = {
+    reflux:'Reflux (baseline 9)', burning:'Burning (8)', pain:'Pain (9)',
+    bloating:'Bloating (7)', nausea:'Nausea (6)', swallow:'Swallow (7)',
+    urgency:'Urgency (7)', stress:'Stress (7)', energy:'AM energy'
+  };
+  Object.keys(scoreLabels).forEach(k => {
+    if (S[k] === undefined) return;
+    events.push({
+      group: 'Symptoms', emoji: '📊',
+      text: `${scoreLabels[k]} · *${S[k]}*/10`,
+      at: Date.now(),
+      line: `📊 ${scoreLabels[k]}: *${S[k]}*/10`
+    });
+  });
+  if (d.bristol) {
+    events.push({group:'Symptoms', emoji:'🚽', text:`Stool Bristol ${d.bristol}${d.stoolCount?' · '+d.stoolCount+'×':''}`, at:Date.now(),
+      line:`🚽 Stool: Bristol type *${d.bristol}*${d.stoolCount?' · '+d.stoolCount+'×':''}`});
+  }
+  if (+d.vomit > 0) {
+    events.push({group:'Symptoms', emoji:'🤢', text:`Vomiting ${d.vomit}×`, at:Date.now(),
+      line:`🤢 Vomiting: ${d.vomit}× ${d.vomitNotes? '('+d.vomitNotes+')':''}`});
+  }
+
+  // Last night / bedtime
+  if (d.wokeAcid) events.push({group:'Night', emoji:'🌙', text:`Last night: ${d.wokeAcid}${d.wokeTime?' at '+fmtTime(d.wokeTime):''}`, at: Date.parse(data.date+'T00:30'),
+    line:`🌙 Last night: ${d.wokeAcid}${d.wokeTime?' at '+fmtTime(d.wokeTime):''}`});
+  if (d.bedtime) events.push({group:'Night', emoji:'😴', text:`Bedtime ${fmtTime(d.bedtime)}`, at: Date.parse(data.date+'T'+d.bedtime),
+    line:`😴 Bedtime: ${fmtTime(d.bedtime)}`});
+  if (d.notes) events.push({group:'Notes', emoji:'📝', text:`Notes: ${d.notes.slice(0,40)}${d.notes.length>40?'…':''}`, at: Date.now(),
+    line:`📝 Notes: ${d.notes}`});
+
+  // Sort within groups: by time ascending
+  events.sort((a,b) => (a.at||0) - (b.at||0));
+  return events;
+}
+
+function openQuickModal() {
+  const events = collectQuickEvents();
+  if (events.length === 0) {
+    toast('Nothing logged yet today — mark some tasks done first.');
+    return;
+  }
+  const list = document.getElementById('qList');
+  list.innerHTML = '';
+
+  // Group them
+  const groups = {};
+  events.forEach((ev, i) => {
+    ev._idx = i;
+    (groups[ev.group] = groups[ev.group] || []).push(ev);
+  });
+
+  const since = meta.lastQuickShare || 0;
+
+  Object.keys(groups).forEach(g => {
+    const h = document.createElement('div');
+    h.className = 'qselect-group';
+    h.innerHTML = `<h4>${g}</h4>`;
+    groups[g].forEach(ev => {
+      const row = document.createElement('label');
+      row.className = 'qselect-item';
+      const preselect = (ev.at||0) > since; // new since last share
+      row.innerHTML = `
+        <input type="checkbox" ${preselect ? 'checked' : ''} data-qidx="${ev._idx}">
+        <span class="emoji">${ev.emoji}</span>
+        <span class="text">${ev.text}</span>
+        <span class="time">${ev.at ? fmtTime(ev.at) : ''}</span>
+      `;
+      h.appendChild(row);
+    });
+    list.appendChild(h);
+  });
+
+  // Store for later
+  openQuickModal._events = events;
+
+  list.querySelectorAll('[data-qidx]').forEach(cb => cb.onchange = updateQuickCount);
+  updateQuickCount();
+
+  document.getElementById('quickModal').classList.add('open');
+}
+
+function updateQuickCount() {
+  const checked = document.querySelectorAll('#qList [data-qidx]:checked').length;
+  document.getElementById('qCount').innerHTML = `<b>${checked}</b> item${checked===1?'':'s'} selected`;
+}
+
+document.querySelectorAll('[data-qf]').forEach(b => b.onclick = () => {
+  const f = b.dataset.qf;
+  const since = meta.lastQuickShare || 0;
+  document.querySelectorAll('#qList [data-qidx]').forEach(cb => {
+    const idx = +cb.dataset.qidx;
+    const ev = openQuickModal._events[idx];
+    if (f === 'all') cb.checked = true;
+    else if (f === 'none') cb.checked = false;
+    else if (f === 'new') cb.checked = (ev.at||0) > since;
+  });
+  updateQuickCount();
+});
+
+document.getElementById('qShare').onclick = async () => {
+  const checked = Array.from(document.querySelectorAll('#qList [data-qidx]:checked'));
+  if (!checked.length) { toast('Select at least one item'); return; }
+  const events = openQuickModal._events;
+  const picked = checked.map(c => events[+c.dataset.qidx]);
+
+  // Group lines by group
+  const grouped = {};
+  picked.forEach(ev => (grouped[ev.group] = grouped[ev.group] || []).push(ev));
+
+  const lines = [];
+  const day = DAY_NUMBER();
+  const p1 = PHASE1_DAYS();
+  const phase = day < 1 ? `Pre-start` : (day <= p1 ? `Phase 1 · Day ${day}/${p1}` : `Day ${day}`);
+  lines.push(`🌿 *Daily update* · ${fmtDate(data.date)}`);
+  lines.push(`👤 ${PATIENT()} · 🏷 ${phase} · ⏰ ${fmtTime(Date.now())}`);
+  lines.push('━━━━━━━━━━━━━━━');
+
+  Object.keys(grouped).forEach(g => {
+    lines.push(`\n*${g.toUpperCase()}*`);
+    grouped[g].forEach(ev => lines.push(ev.line));
+  });
+
+  lines.push(`\n— ${PATIENT()}`);
+
+  // Collect photos for picked meals
+  const files = [];
+  for (const ev of picked) {
+    if (ev.photoId) {
+      const blob = await getPhoto(ev.photoId);
+      if (blob) {
+        try { files.push(new File([blob], `${data.date}-${ev.group.toLowerCase()}.jpg`, {type: blob.type || 'image/jpeg'})); } catch(e){}
+      }
+    }
+  }
+
+  await shareWA(lines.join('\n'), files);
+  meta.lastQuickShare = Date.now();
+  saveMeta();
+  document.getElementById('quickModal').classList.remove('open');
+};
+
+document.getElementById('quickModal').addEventListener('click', e => {
+  if (e.target.id === 'quickModal') document.getElementById('quickModal').classList.remove('open');
+});
+
+// ---------- JSON EXPORT / IMPORT / AUTO-BACKUP ----------
+function collectAll() {
+  const out = {_exportedAt: Date.now(), _version: 2, days: {}};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('gr_') && k !== META_KEY) out.days[k.slice(3)] = JSON.parse(localStorage.getItem(k));
+  }
+  out.meta = meta;
+  return out;
+}
+async function doExport(auto = false) {
+  const json = JSON.stringify(collectAll(), null, 2);
+  const filename = `gut-reboot-backup-${toISO(new Date())}.json`;
+  try {
+    if (window.claude && typeof window.claude.use === 'function') {
+      const dl = await window.claude.use('downloads');
+      if (dl && typeof dl.save === 'function') { await dl.save({filename, data: json}); meta.lastBackup = Date.now(); saveMeta(); if(!auto) toast('✅ Backup saved'); return; }
+    }
+  } catch(e){}
+  const blob = new Blob([json], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  meta.lastBackup = Date.now(); saveMeta();
+  if (!auto) toast('✅ Backup saved');
+}
+document.getElementById('exportBtn').onclick = () => doExport(false);
+document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
+document.getElementById('importFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const text = await f.text();
+    const obj = JSON.parse(text);
+    if (obj.days) {
+      Object.entries(obj.days).forEach(([k,v]) => localStorage.setItem('gr_'+k, typeof v === 'string' ? v : JSON.stringify(v)));
+    } else {
+      // older raw format
+      Object.entries(obj).forEach(([k,v]) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)));
+    }
+    toast('✅ Imported'); setTimeout(() => location.reload(), 1200);
+  } catch(err) { toast('✗ Import failed: ' + err.message); }
+};
+
+document.getElementById('autoBackupBtn').onclick = () => {
+  meta.autoBackup = !meta.autoBackup;
+  saveMeta();
+  document.getElementById('autoBackupState').textContent = meta.autoBackup ? 'on (daily)' : 'off';
+  toast(meta.autoBackup ? 'Auto-backup ON · once a day' : 'Auto-backup OFF');
+  if (meta.autoBackup) scheduleAutoBackup();
+};
+function scheduleAutoBackup() {
+  // If > 24 hours since last backup, trigger now
+  if (!meta.autoBackup) return;
+  const since = Date.now() - (meta.lastBackup || 0);
+  if (since > 24*60*60*1000) {
+    // Don't auto-trigger more than once per load
+    if (scheduleAutoBackup._done) return;
+    scheduleAutoBackup._done = true;
+    setTimeout(() => doExport(true), 2000);
+  }
+}
+
+document.getElementById('themeBtn').onclick = () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : (cur === 'light' ? '' : 'dark');
+  if (next) document.documentElement.setAttribute('data-theme', next);
+  else document.documentElement.removeAttribute('data-theme');
+  meta.theme = next; saveMeta();
+};
+if (meta.theme) document.documentElement.setAttribute('data-theme', meta.theme);
+
+// Service worker (ignored in file://)
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && location.protocol !== 'blob:') {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
+}
+
+// ---------- SETTINGS ----------
+document.getElementById('settingsBtn').onclick = openSettings;
+document.getElementById('setCancel').onclick = () => document.getElementById('settingsModal').classList.remove('open');
+document.getElementById('setSave').onclick = saveSettings;
+document.getElementById('setClear').onclick = () => {
+  if (!confirm('This will delete ALL days of data on this device. Export JSON first! Continue?')) return;
+  if (!confirm('Really sure? This cannot be undone.')) return;
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i); if (k && k.startsWith('gr_')) keys.push(k);
+  }
+  keys.forEach(k => localStorage.removeItem(k));
+  // Clear photo DB
+  try { if (photoDB) photoDB.close(); indexedDB.deleteDatabase('gr_photos'); } catch(e){}
+  toast('All data cleared'); setTimeout(() => location.reload(), 1200);
+};
+
+function openSettings() {
+  const s = meta.settings;
+  document.getElementById('setStart').value = s.protocolStart;
+  document.getElementById('setPhase1').value = s.phase1Days;
+  document.getElementById('setWalk').value = s.walkMinutes;
+  document.getElementById('setBreath').value = s.breathMinutes;
+  document.getElementById('setWeightStart').value = s.weightStart;
+  document.getElementById('setPatient').value = s.patient;
+  document.getElementById('setMentor').value = s.mentor;
+  document.getElementById('setMentorPhone').value = s.mentorPhone || '';
+  renderSupSettings();
+  renderFoodLibSettings();
+  document.getElementById('settingsModal').classList.add('open');
+}
+
+function renderFoodLibSettings() {
+  const el = document.getElementById('setFoodList');
+  if (!el) return;
+  el.innerHTML = '';
+  meta.foodLibrary = meta.foodLibrary || [];
+  if (!meta.foodLibrary.length) {
+    el.innerHTML = '<p style="color:var(--muted);font-size:11.5px;margin:2px 0 6px;font-style:italic">No saved foods yet. Add a few you eat often (idli, moong dal, pumpkin kootu…) so they become one-tap chips.</p>';
+  }
+  meta.foodLibrary.forEach((food, idx) => {
+    const row = document.createElement('div');
+    row.className = 'foodlib-entry';
+    row.innerHTML = `
+      <input type="text" placeholder="Name (e.g. Ragi dosa)" value="${(food.name||'').replace(/"/g,'&quot;')}">
+      <input type="number" step="any" min="0" placeholder="qty" value="${food.qty||''}">
+      <select>${UNITS.map(u => `<option value="${u}"${(food.unit||'g')===u?' selected':''}>${u}</option>`).join('')}</select>
+      <button class="rm" style="background:var(--panel);border:1px solid var(--line);color:var(--warn);width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:12px">×</button>
+    `;
+    const [nameInp, qtyInp, unitSel, rmBtn] = row.children;
+    nameInp.oninput = () => { food.name = nameInp.value; };
+    qtyInp.oninput = () => { food.qty = qtyInp.value ? Number(qtyInp.value) : ''; };
+    unitSel.onchange = () => { food.unit = unitSel.value; };
+    rmBtn.onclick = () => { meta.foodLibrary.splice(idx,1); renderFoodLibSettings(); };
+    el.appendChild(row);
+  });
+}
+
+document.getElementById('setFoodAdd').onclick = () => {
+  meta.foodLibrary = meta.foodLibrary || [];
+  meta.foodLibrary.push({name:'', qty:'', unit:'g'});
+  renderFoodLibSettings();
+};
+
+function renderSupSettings() {
+  const el = document.getElementById('setSupList');
+  el.innerHTML = '';
+  const disabled = new Set(meta.settings.disabledSupplements || []);
+  // Built-ins
+  DEFAULT_SUPPLEMENTS.forEach(sup => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:12.5px';
+    const isOn = !disabled.has(sup.id);
+    row.innerHTML = `
+      <input type="checkbox" ${isOn ? 'checked' : ''} data-sup-toggle="${sup.id}" style="width:18px;height:18px;flex-shrink:0;appearance:none;border:2px solid var(--line);border-radius:4px;position:relative;cursor:pointer">
+      <span style="flex:1;${isOn?'':'opacity:.5;text-decoration:line-through'}"><b>${sup.name}</b> <small style="color:var(--muted)">${sup.sub} · ${sup.slots.join('-')}</small></span>
+    `;
+    const cb = row.querySelector('input');
+    cb.onchange = () => {
+      if (cb.checked) disabled.delete(sup.id); else disabled.add(sup.id);
+      meta.settings.disabledSupplements = Array.from(disabled);
+      // Immediate preview text
+      row.querySelector('span').style.cssText = `flex:1;${cb.checked?'':'opacity:.5;text-decoration:line-through'}`;
+    };
+    // Visually set checked state
+    const style = document.createElement('style');
+    if (!document.getElementById('_supChkStyle')) {
+      style.id = '_supChkStyle';
+      style.textContent = '[data-sup-toggle]:checked { background: var(--brand); border-color: var(--brand); } [data-sup-toggle]:checked::after { content:"✓"; position:absolute; color:#fff; font-size:11px; font-weight:800; left:1px; top:-3px; }';
+      document.head.appendChild(style);
+    }
+    el.appendChild(row);
+  });
+
+  // Custom supplements
+  (meta.customSupplements || []).forEach((sup, idx) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:grid;grid-template-columns:2fr 2fr 1fr 24px;gap:4px;margin-bottom:6px;align-items:center;background:var(--panel-soft);padding:5px;border-radius:6px;border:1px solid var(--brand-soft)';
+    row.innerHTML = `
+      <input type="text" placeholder="Name" value="${(sup.name||'').replace(/"/g,'&quot;')}" style="font-size:12px;padding:5px 7px">
+      <input type="text" placeholder="e.g. after meal" value="${(sup.sub||'').replace(/"/g,'&quot;')}" style="font-size:12px;padding:5px 7px">
+      <input type="text" placeholder="1-0-1" value="${sup.slots.join('-')}" style="font-size:12px;padding:5px 7px;text-align:center">
+      <button class="rm" style="background:var(--panel);border:1px solid var(--line);color:var(--warn);width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:12px">×</button>
+    `;
+    const [nameInp, subInp, slotsInp, rmBtn] = row.children;
+    nameInp.oninput = () => { sup.name = nameInp.value; };
+    subInp.oninput = () => { sup.sub = subInp.value; };
+    slotsInp.oninput = () => {
+      const parts = slotsInp.value.split('-').map(x => Number(x) ? 1 : 0);
+      sup.slots = [parts[0]||0, parts[1]||0, parts[2]||0];
+    };
+    rmBtn.onclick = () => { meta.customSupplements.splice(idx,1); renderSupSettings(); };
+    el.appendChild(row);
+  });
+}
+
+document.getElementById('setSupAdd').onclick = () => {
+  meta.customSupplements = meta.customSupplements || [];
+  meta.customSupplements.push({id:'cust_'+Date.now().toString(36), name:'', sub:'', slots:[1,0,1]});
+  renderSupSettings();
+};
+
+function saveSettings() {
+  meta.settings.protocolStart = document.getElementById('setStart').value || DEFAULT_SETTINGS.protocolStart;
+  meta.settings.phase1Days = Number(document.getElementById('setPhase1').value) || DEFAULT_SETTINGS.phase1Days;
+  meta.settings.walkMinutes = Number(document.getElementById('setWalk').value) || DEFAULT_SETTINGS.walkMinutes;
+  meta.settings.breathMinutes = Number(document.getElementById('setBreath').value) || DEFAULT_SETTINGS.breathMinutes;
+  meta.settings.weightStart = Number(document.getElementById('setWeightStart').value) || DEFAULT_SETTINGS.weightStart;
+  meta.settings.patient = document.getElementById('setPatient').value.trim() || DEFAULT_SETTINGS.patient;
+  meta.settings.mentor = document.getElementById('setMentor').value.trim() || DEFAULT_SETTINGS.mentor;
+  meta.settings.mentorPhone = document.getElementById('setMentorPhone').value.replace(/\D/g,'');
+  // Validate custom supplements
+  meta.customSupplements = (meta.customSupplements||[]).filter(s => s.name && s.name.trim());
+  // Validate food library (drop empty rows)
+  meta.foodLibrary = (meta.foodLibrary||[]).filter(f => f.name && f.name.trim());
+  saveMeta();
+  // Rebuild SUPPLEMENTS list
+  const disabled = new Set(meta.settings.disabledSupplements || []);
+  SUPPLEMENTS = DEFAULT_SUPPLEMENTS.filter(d => !disabled.has(d.id)).concat(meta.customSupplements);
+  document.getElementById('settingsModal').classList.remove('open');
+  renderAll();
+  toast('✅ Settings saved');
+}
+
+document.getElementById('settingsModal').addEventListener('click', e => {
+  if (e.target.id === 'settingsModal') document.getElementById('settingsModal').classList.remove('open');
+});
+
+// ---------- TABS ----------
+function switchTab(pane) {
+  document.querySelectorAll('nav.tabs button.tab').forEach(b => b.classList.toggle('active', b.dataset.pane === pane));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === pane));
+  meta.activeTab = pane;
+  saveMeta();
+  // Lazy-render history when it opens
+  if (pane === 'history') renderHistory();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+document.querySelectorAll('nav.tabs button.tab').forEach(b => b.onclick = () => switchTab(b.dataset.pane));
+
+function updateTabBadges() {
+  // Fruits done
+  const fDone = FRUITS.filter(it => ((data.fruits||{})[it.id]||{}).done).length;
+  const fBadge = document.getElementById('badge-fruits');
+  fBadge.textContent = `${fDone}/${FRUITS.length}`;
+  fBadge.parentElement.classList.toggle('done', fDone === FRUITS.length);
+  // Nuts done
+  const nDone = NUTS.filter(it => ((data.nuts||{})[it.id]||{}).done).length;
+  const nBadge = document.getElementById('badge-nuts');
+  nBadge.textContent = `${nDone}/${NUTS.length}`;
+  nBadge.parentElement.classList.toggle('done', nDone === NUTS.length);
+  // Water progress
+  const ml = (typeof data.waterMl === 'number') ? data.waterMl : (data.water || 0) * 300;
+  const wBadge = document.getElementById('badge-water');
+  wBadge.textContent = `${(ml/1000).toFixed(1).replace(/\.0$/,'')}L`;
+  wBadge.parentElement.classList.toggle('done', ml >= 2500);
+  // Supplements done
+  let supReq = 0, supDone = 0;
+  SUPPLEMENTS.forEach(sup => {
+    ['bf','ln','dn'].forEach((slot,i) => {
+      if (sup.slots[i]) {
+        supReq++;
+        if ((data.supplements||{})[sup.id+'_'+slot]?.done) supDone++;
+      }
+    });
+  });
+  const sBadge = document.getElementById('badge-sup');
+  sBadge.textContent = `${supDone}/${supReq}`;
+  sBadge.parentElement.classList.toggle('done', supReq > 0 && supDone === supReq);
+}
+
+// Wrap saveDay to also update badges
+const _origSaveDay = saveDay;
+saveDay = function() { _origSaveDay.apply(this, arguments); updateTabBadges(); };
+
+// ---------- HISTORY ----------
+let histRange = 7;
+document.querySelectorAll('#histRange button').forEach(b => b.onclick = () => {
+  histRange = Number(b.dataset.r);
+  document.querySelectorAll('#histRange button').forEach(x => x.classList.toggle('sel', x.dataset.r === b.dataset.r));
+  renderHistory();
+});
+
+function collectHistoryData(range) {
+  const out = [];
+  const today = new Date(currentDate + 'T12:00:00');
+  for (let i = range - 1; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const iso = toISO(d);
+    let day = null;
+    try {
+      const raw = localStorage.getItem(DAY_KEY(iso));
+      if (raw) day = JSON.parse(raw);
+    } catch(e){}
+    out.push({iso, day});
+  }
+  return out;
+}
+
+function renderHistory() {
+  const view = document.getElementById('histView');
+  const hist = collectHistoryData(histRange);
+  const withData = hist.filter(h => h.day);
+
+  if (!withData.length) {
+    view.innerHTML = `<p style="text-align:center;color:var(--muted);padding:30px 10px;font-size:13px">No records yet in this range. Log a day and come back.</p>`;
+    return;
+  }
+
+  // Compute stats
+  const weights = withData.map(h => Number(h.day.weight)).filter(x => x > 0);
+  const refluxes = withData.map(h => h.day.scores?.reflux).filter(x => x !== undefined);
+  const waters = withData.map(h => (typeof h.day.waterMl === 'number' ? h.day.waterMl : (h.day.water||0)*300));
+  const burnings = withData.map(h => h.day.scores?.burning).filter(x => x !== undefined);
+  const energies = withData.map(h => h.day.scores?.energy).filter(x => x !== undefined);
+  const ppiDoses = withData.map(h => (h.day.ppi||[]).length);
+  const daysLogged = withData.length;
+
+  const avg = arr => arr.length ? (arr.reduce((a,b) => a+b, 0) / arr.length) : 0;
+  const latest = arr => arr.length ? arr[arr.length-1] : null;
+  const first = arr => arr.length ? arr[0] : null;
+
+  const wLatest = latest(weights), wFirst = first(weights);
+  const wDelta = wLatest != null && wFirst != null ? (wLatest - wFirst).toFixed(1) : null;
+  const rAvg = avg(refluxes).toFixed(1);
+  const bAvg = avg(burnings).toFixed(1);
+  const wtrAvg = Math.round(avg(waters));
+  const eAvg = avg(energies).toFixed(1);
+  const ppiAvg = avg(ppiDoses).toFixed(1);
+
+  // Stat tiles
+  let html = `<div class="hist-stat">
+    <div class="st"><div class="lb">Days logged</div><div class="vl">${daysLogged}</div><div class="delta">of ${histRange} days</div></div>
+    <div class="st"><div class="lb">Weight (latest)</div><div class="vl">${wLatest != null ? wLatest.toFixed(1)+' kg' : '—'}</div>${wDelta != null ? `<div class="delta ${wDelta <= 0 ? 'good' : 'bad'}">${wDelta > 0 ? '+' : ''}${wDelta} kg from start</div>` : ''}</div>
+    <div class="st"><div class="lb">Avg reflux /10</div><div class="vl">${rAvg}</div><div class="delta ${Number(rAvg) < 9 ? 'good' : ''}">${refluxes.length} records · baseline 9</div></div>
+    <div class="st"><div class="lb">Avg burning /10</div><div class="vl">${bAvg}</div><div class="delta ${Number(bAvg) < 8 ? 'good' : ''}">baseline 8</div></div>
+    <div class="st"><div class="lb">Avg water</div><div class="vl">${(wtrAvg/1000).toFixed(1)} L</div><div class="delta ${wtrAvg >= 2500 ? 'good' : ''}">target 2.5–3 L</div></div>
+    <div class="st"><div class="lb">PPI/day avg</div><div class="vl">${ppiAvg}</div><div class="delta">${ppiAvg < 1 ? 'good trend' : 'track with doctor'}</div></div>
+  </div>`;
+
+  // Weight line chart
+  html += renderLineChart('Weight (kg)', hist, h => h.day && h.day.weight ? Number(h.day.weight) : null, '#2f6a4a');
+  // Reflux line chart
+  html += renderLineChart('Reflux /10', hist, h => h.day && h.day.scores?.reflux !== undefined ? h.day.scores.reflux : null, '#b7421f');
+  // Burning line chart
+  html += renderLineChart('Burning /10', hist, h => h.day && h.day.scores?.burning !== undefined ? h.day.scores.burning : null, '#c47a3a');
+  // Water line chart
+  html += renderLineChart('Water (L)', hist, h => { const ml = h.day && (typeof h.day.waterMl === 'number' ? h.day.waterMl : (h.day.water||0)*300); return ml ? ml/1000 : null; }, '#4a93c7');
+
+  // Calendar heat (reflux)
+  html += `<div class="hist-chart"><h4><span>Reflux heatmap (last ${histRange} days)</span><span style="color:var(--muted);font-weight:400">lower is better</span></h4><div class="hist-cal">`;
+  hist.forEach(h => {
+    const r = h.day?.scores?.reflux;
+    let lvl = 'l0';
+    if (r !== undefined) {
+      if (r <= 1) lvl = 'l1';
+      else if (r <= 3) lvl = 'l2';
+      else if (r <= 5) lvl = 'l3';
+      else if (r <= 7) lvl = 'l4';
+      else lvl = 'l5';
+    }
+    const today = h.iso === currentDate ? 'today' : '';
+    const dateLabel = new Date(h.iso + 'T12:00:00').getDate();
+    html += `<div class="cell ${lvl} ${today}" title="${h.iso}: reflux ${r ?? '—'}">${dateLabel}</div>`;
+  });
+  html += `</div></div>`;
+
+  view.innerHTML = html;
+}
+
+function renderLineChart(title, hist, getter, color) {
+  const pts = hist.map((h, i) => ({x: i, y: getter(h), iso: h.iso}));
+  const valid = pts.filter(p => p.y !== null && p.y !== undefined);
+  if (!valid.length) return `<div class="hist-chart"><h4>${title}</h4><p style="text-align:center;color:var(--muted);font-size:11px;padding:20px 0">No data in this range.</p></div>`;
+  const ys = valid.map(p => p.y);
+  const ymin = Math.min(...ys), ymax = Math.max(...ys);
+  const range = Math.max(0.5, ymax - ymin);
+  const W = 100, H = 90;
+  const xStep = pts.length > 1 ? (W - 10) / (pts.length - 1) : 0;
+  const pad = 5;
+  const sx = (i) => pad + i * xStep;
+  const sy = (y) => H - 15 - ((y - ymin) / range) * (H - 25);
+
+  // Build line and dots
+  let path = '';
+  let dots = '';
+  pts.forEach((p, i) => {
+    if (p.y == null) return;
+    const x = sx(i), y = sy(p.y);
+    path += (path === '' ? 'M' : 'L') + x.toFixed(2) + ',' + y.toFixed(2) + ' ';
+    dots += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.4" fill="${color}"/>`;
+  });
+  const latestY = ys[ys.length-1];
+  return `<div class="hist-chart"><h4><span>${title}</span><span style="color:${color};font-weight:700">${latestY.toFixed(1)}</span></h4>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      <path d="${path}" fill="none" stroke="${color}" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${dots}
+      <text x="2" y="10" font-size="7" fill="var(--muted)">${ymax.toFixed(1)}</text>
+      <text x="2" y="${H-3}" font-size="7" fill="var(--muted)">${ymin.toFixed(1)}</text>
+    </svg></div>`;
+}
+
+// ---------- REMINDERS ----------
+function hm2min(hm) { if(!hm) return null; const [h,m] = hm.split(':').map(Number); return h*60 + m; }
+function nowMin() { const d = new Date(); return d.getHours()*60 + d.getMinutes(); }
+function inQuietHours() {
+  const r = meta.reminders;
+  if (!r || !r.quietStart || !r.quietEnd) return false;
+  const now = nowMin(), qs = hm2min(r.quietStart), qe = hm2min(r.quietEnd);
+  if (qs == null || qe == null) return false;
+  // wraps midnight: e.g. 22:00 → 06:30
+  if (qs > qe) return now >= qs || now < qe;
+  return now >= qs && now < qe;
+}
+
+function renderRemSettings() {
+  const r = meta.reminders;
+  if (!r) return;
+  document.getElementById('setRemEnable').checked = !!r.enabled;
+  document.getElementById('setRemWater').value = r.waterIntervalMin || '';
+  document.getElementById('setRemQuietStart').value = r.quietStart || '';
+  document.getElementById('setRemQuietEnd').value = r.quietEnd || '';
+  const el = document.getElementById('setRemList');
+  el.innerHTML = '';
+  (r.entries||[]).forEach((entry, idx) => {
+    const row = document.createElement('div');
+    row.className = 'rem-entry';
+    row.innerHTML = `
+      <input type="checkbox" ${entry.enabled ? 'checked' : ''} title="Enable this reminder">
+      <span class="emo">${entry.emoji || '•'}</span>
+      <input type="text" placeholder="Reminder label" value="${(entry.label||'').replace(/"/g,'&quot;')}">
+      <input type="time" value="${entry.time || ''}">
+      <button class="rm" title="Remove">×</button>
+    `;
+    const [cb,, labInp, timeInp, rmBtn] = row.children;
+    cb.onchange = () => { entry.enabled = cb.checked; };
+    labInp.oninput = () => { entry.label = labInp.value; };
+    timeInp.onchange = () => { entry.time = timeInp.value; };
+    rmBtn.onclick = () => { r.entries.splice(idx,1); renderRemSettings(); };
+    el.appendChild(row);
+  });
+}
+
+document.getElementById('setRemAdd').onclick = () => {
+  meta.reminders.entries.push({id:'r_custom_'+Date.now().toString(36), label:'', emoji:'•', time:'12:00', enabled:true, days:[1,1,1,1,1,1,1]});
+  renderRemSettings();
+};
+
+document.getElementById('setRemExport').onclick = () => {
+  const ics = buildICS();
+  const filename = `gut-reboot-reminders.ics`;
+  try {
+    if (window.claude && typeof window.claude.use === 'function') {
+      window.claude.use('downloads').then(dl => dl && dl.save({filename, data: ics})).catch(() => fallbackICS(ics, filename));
+      document.getElementById('setRemStatus').textContent = '✅ Downloaded. Open the .ics file on your phone to import into Google Calendar.';
+      return;
+    }
+  } catch(e){}
+  fallbackICS(ics, filename);
+};
+function fallbackICS(ics, filename) {
+  const blob = new Blob([ics], {type:'text/calendar'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  document.getElementById('setRemStatus').innerHTML = '✅ Downloaded <b>' + filename + '</b>.<br>Open it on your phone and tap Add to Google Calendar. Alarms then fire reliably even with screen off.';
+}
+
+function buildICS() {
+  const r = meta.reminders;
+  const now = new Date();
+  const dtstamp = now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  // Start today
+  const start = new Date();
+  const startStr = (h, m) => {
+    const d = new Date(start);
+    d.setHours(h, m, 0, 0);
+    return d.getFullYear() +
+      String(d.getMonth()+1).padStart(2,'0') +
+      String(d.getDate()).padStart(2,'0') + 'T' +
+      String(d.getHours()).padStart(2,'0') +
+      String(d.getMinutes()).padStart(2,'0') + '00';
+  };
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Gut Reboot Tracker//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    `X-WR-CALNAME:Gut Reboot Reminders`,
+    `X-WR-TIMEZONE:Asia/Kolkata`,
+  ];
+  (r.entries||[]).forEach((entry, i) => {
+    if (!entry.enabled || !entry.time) return;
+    const [h, m] = entry.time.split(':').map(Number);
+    if (isNaN(h) || isNaN(m)) return;
+    const uid = `gr-${entry.id || i}-${dtstamp}@gutreboot`;
+    const dts = startStr(h, m);
+    const dte = startStr(h, m+10);
+    const summary = `${entry.emoji || ''} ${entry.label || 'Gut Reboot'}`.trim();
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:${uid}`,
+      `DTSTAMP:${dtstamp}`,
+      `DTSTART;TZID=Asia/Kolkata:${dts}`,
+      `DTEND;TZID=Asia/Kolkata:${dte}`,
+      `SUMMARY:${summary.replace(/,/g,'\\,')}`,
+      `DESCRIPTION:Gut Reboot Protocol reminder — ${(entry.label||'').replace(/,/g,'\\,')}`,
+      `RRULE:FREQ=DAILY`,
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${summary.replace(/,/g,'\\,')}`,
+      'TRIGGER:-PT0M',
+      'END:VALARM',
+      'END:VEVENT'
+    );
+  });
+  // Water reminder as a repeating event (every N minutes during active hours)
+  if (r.waterIntervalMin && r.waterIntervalMin > 0) {
+    const activeStart = hm2min(r.quietEnd) || (7*60);
+    const activeEnd   = hm2min(r.quietStart) || (22*60);
+    const interval = Math.max(15, Number(r.waterIntervalMin) || 90);
+    let t = activeStart, i = 0;
+    while (t < activeEnd) {
+      const h = Math.floor(t/60), m = t%60;
+      const uid = `gr-water-${i}-${dtstamp}@gutreboot`;
+      const dts = startStr(h, m);
+      const dte = startStr(h, m+5);
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${uid}`,
+        `DTSTAMP:${dtstamp}`,
+        `DTSTART;TZID=Asia/Kolkata:${dts}`,
+        `DTEND;TZID=Asia/Kolkata:${dte}`,
+        'SUMMARY:💧 Water · sip 200–300 ml',
+        'DESCRIPTION:Gut Reboot — hydration reminder',
+        'RRULE:FREQ=DAILY',
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Water',
+        'TRIGGER:-PT0M',
+        'END:VALARM',
+        'END:VEVENT'
+      );
+      t += interval; i++;
+    }
+  }
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
+}
+
+// In-app reminder check — runs every 30 s while app is open
+let remTimer = null, pendingReminder = null;
+function saveRemFromSettings() {
+  const r = meta.reminders;
+  r.enabled = document.getElementById('setRemEnable').checked;
+  r.waterIntervalMin = Number(document.getElementById('setRemWater').value) || 0;
+  r.quietStart = document.getElementById('setRemQuietStart').value || '';
+  r.quietEnd   = document.getElementById('setRemQuietEnd').value || '';
+  if (r.enabled && 'Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
+  scheduleReminderCheck();
+}
+
+function scheduleReminderCheck() {
+  clearInterval(remTimer);
+  remTimer = setInterval(checkReminders, 30 * 1000);
+  checkReminders();
+}
+
+function checkReminders() {
+  const r = meta.reminders;
+  if (!r || !r.enabled) return;
+  if (inQuietHours()) return;
+  const today = toISO(new Date());
+  const now = nowMin();
+  r.lastFired = r.lastFired || {};
+  // Entries
+  for (const e of (r.entries||[])) {
+    if (!e.enabled || !e.time) continue;
+    const t = hm2min(e.time);
+    if (t == null) continue;
+    // Fire if within 2 min window and not already fired today
+    if (now >= t && now < t + 5 && r.lastFired[e.id] !== today) {
+      r.lastFired[e.id] = today;
+      saveMeta();
+      fireReminder(e.emoji, e.label, 'Tap to log it in the app.');
+      return; // one at a time
+    }
+  }
+  // Water (every N min)
+  if (r.waterIntervalMin && r.waterIntervalMin > 0) {
+    const last = r.lastWaterPing || 0;
+    if (Date.now() - last > r.waterIntervalMin * 60 * 1000) {
+      r.lastWaterPing = Date.now();
+      saveMeta();
+      fireReminder('💧', 'Water break', `Sip 200–300 ml. Target 2.5–3 L daily.`);
+    }
+  }
+}
+
+function fireReminder(emoji, title, body) {
+  // In-app banner
+  const b = document.getElementById('reminderBanner');
+  b.innerHTML = `
+    <span class="rb-emoji">${emoji||'🔔'}</span>
+    <div class="rb-body"><strong>${title}</strong><small>${body||''}</small></div>
+    <button id="rbDismiss">Done</button>
+  `;
+  b.style.display = 'flex';
+  document.getElementById('rbDismiss').onclick = () => { b.style.display = 'none'; };
+  // Vibrate
+  if (navigator.vibrate) navigator.vibrate([200, 80, 200, 80, 200]);
+  // System notification
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      const n = new Notification(`${emoji} ${title}`, {
+        body: body || '',
+        icon: './icon-192.png',
+        badge: './icon-192.png',
+        tag: 'gut-reboot',
+        requireInteraction: false,
+        vibrate: [200, 80, 200],
+      });
+      n.onclick = () => { window.focus(); n.close(); };
+    }
+  } catch(e){}
+  // Audio ping (short beep via Web Audio)
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 880;
+    gain.gain.value = 0.15;
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start();
+    setTimeout(() => { osc.frequency.value = 660; }, 150);
+    setTimeout(() => { osc.stop(); ctx.close(); }, 450);
+  } catch(e){}
+}
+
+// Hook reminder settings into save
+const _origSaveSettings = saveSettings;
+saveSettings = function() {
+  saveRemFromSettings();
+  _origSaveSettings.apply(this, arguments);
+};
+
+// Hook open
+const _origOpenSettings = openSettings;
+openSettings = function() { _origOpenSettings.apply(this, arguments); renderRemSettings(); document.getElementById('setRemStatus').textContent = ''; };
+document.getElementById('settingsBtn').onclick = openSettings;
+
+// ---------- INIT ----------
+renderAll();
+updateTabBadges();
+scheduleAutoBackup();
+if (meta.activeTab && meta.activeTab !== 'today') switchTab(meta.activeTab);
+scheduleReminderCheck();
+if (meta.reminders && meta.reminders.enabled && 'Notification' in window && Notification.permission === 'default') {
+  // Ask for permission on page visibility change — avoids hammering on cold open
+  setTimeout(() => { try { Notification.requestPermission(); } catch(e){} }, 1500);
+}
+
+// Close modals on backdrop click
+document.getElementById('reportModal').addEventListener('click', e => { if (e.target.id === 'reportModal') document.getElementById('reportModal').classList.remove('open'); });
+
+})();
+</script>
+</body>
+</html>
